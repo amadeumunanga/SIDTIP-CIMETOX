@@ -1,0 +1,442 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Registar Praguicida - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<style>
+    .stepper-wrapper {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 3rem;
+        position: relative;
+        padding: 0 50px;
+    }
+    .stepper-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;
+        z-index: 2;
+    }
+    .stepper-item::before {
+        position: absolute;
+        content: "";
+        border-bottom: 2px solid #e2e8f0;
+        width: 100%;
+        top: 25px;
+        left: -50%;
+        z-index: -1;
+    }
+    .stepper-item:first-child::before { content: none; }
+    .step-counter {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #fff;
+        border: 2px solid #e2e8f0;
+        font-weight: bold;
+        transition: all 0.3s;
+        color: #64748b;
+        font-size: 1.2rem;
+    }
+    .stepper-item.active .step-counter {
+        background: #1e3a8a;
+        color: #fff;
+        border-color: #1e3a8a;
+        box-shadow: 0 0 0 5px rgba(30, 58, 138, 0.1);
+    }
+    .stepper-item.completed .step-counter {
+        background: #059669;
+        color: #fff;
+        border-color: #059669;
+    }
+    .step-name {
+        margin-top: 10px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .stepper-item.active .step-name { color: #1e3a8a; }
+
+    .step-content { display: none; }
+    .step-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-section-card {
+        background: #fff;
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        padding: 2.5rem;
+    }
+    .form-label-professional {
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 0.6rem;
+    }
+    .form-control-professional {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        background-color: #f8fafc;
+    }
+    .btn-step {
+        padding: 0.8rem 2rem;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex align-items-center justify-content-between mb-5">
+                <h2 class="fw-bold mb-0">{% if is_edit %}Editar Praguicida: {{ substancia.nome_comercial }}{% else %}Novo Registro de Praguicida{% endif %}</h2>
+                <a href="{% url 'substancia_lista' %}" class="btn btn-light rounded-pill px-4 shadow-sm border">
+                    <i class="bi bi-arrow-left me-2"></i> Cancelar
+                </a>
+            </div>
+
+            <!-- Stepper -->
+            <div class="stepper-wrapper">
+                <div class="stepper-item active" id="step-1-indicator">
+                    <div class="step-counter">1</div>
+                    <div class="step-name">Identificação</div>
+                </div>
+                <div class="stepper-item" id="step-2-indicator">
+                    <div class="step-counter">2</div>
+                    <div class="step-name">Composição</div>
+                </div>
+                <div class="stepper-item" id="step-3-indicator">
+                    <div class="step-counter">3</div>
+                    <div class="step-name">Classificação</div>
+                </div>
+                <div class="stepper-item" id="step-4-indicator">
+                    <div class="step-counter">4</div>
+                    <div class="step-name">Características</div>
+                </div>
+                <div class="stepper-item" id="step-5-indicator">
+                    <div class="step-counter">5</div>
+                    <div class="step-name">Quadro Clínico</div>
+                </div>
+                <div class="stepper-item" id="step-6-indicator">
+                    <div class="step-counter">6</div>
+                    <div class="step-name">Anexos</div>
+                </div>
+            </div>
+
+            <form method="post" id="multiStepForm" class="needs-validation" novalidate enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="confirmar_ilegivel" id="id_confirmar_ilegivel" value="false">
+
+                {% if precisa_confirmar_ocr %}
+                <div class="alert alert-warning border-0 shadow-sm mb-4" style="border-radius: 12px;">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill fs-3 me-3 text-warning"></i>
+                        <div>
+                            <h6 class="fw-bold mb-1">Imagem Ilegível Detectada</h6>
+                            <p class="mb-0 small">O sistema não conseguiu extrair texto desta imagem. Deseja salvar o registro assim mesmo?</p>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-end">
+                        <button type="button" class="btn btn-warning btn-sm rounded-pill px-4 fw-bold" onclick="document.getElementById('id_confirmar_ilegivel').value='true'; document.getElementById('multiStepForm').submit();">
+                            Sim, Salvar Assim Mesmo
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Step 1: Identificação -->
+                <div class="step-content active" id="step-1">
+                    <div class="form-section-card">
+                        <h4 class="fw-bold mb-4 text-primary d-flex align-items-center">
+                            <i class="bi bi-tag-fill me-2"></i> Identificação
+                        </h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label-professional">NOME TÉCNICO / COMERCIAL</label>
+                                <input type="text" name="nome_comercial" class="form-control form-control-professional" placeholder="Digite o nome..." value="{{ substancia.nome_comercial|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-professional">TIPO DE PRAGUICIDA</label>
+                                <select name="tipo" class="form-select form-control-professional" required>
+                                    <option value="" disabled {% if not substancia.tipo %}selected{% endif %}>Selecione...</option>
+                                    <option value="inseticida" {% if substancia.tipo == 'inseticida' %}selected{% endif %}>Inseticida</option>
+                                    <option value="herbicida" {% if substancia.tipo == 'herbicida' %}selected{% endif %}>Herbicida</option>
+                                    <option value="praguicida" {% if substancia.tipo == 'praguicida' %}selected{% endif %}>Praguicida</option>
+                                    <option value="outros" {% if substancia.tipo == 'outros' %}selected{% endif %}>Outros</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-5 d-flex justify-content-end">
+                            <button type="button" class="btn btn-primary btn-step next-step d-flex align-items-center">
+                                Próximo <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Composição -->
+                <div class="step-content" id="step-2">
+                    <div class="form-section-card">
+                        <h4 class="fw-bold mb-4 text-info"><i class="bi bi-droplet-fill me-2"></i> Composição</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Princípio Ativo</label>
+                                <input type="text" name="principio_ativo" class="form-control form-control-professional" value="{{ substancia.principio_ativo|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Concentração</label>
+                                <input type="text" name="concentracao" class="form-control form-control-professional" value="{{ substancia.concentracao|default:'' }}" placeholder="Ex: 500g/L, 50%">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Formulação</label>
+                                <input type="text" name="formulacao" class="form-control form-control-professional" value="{{ substancia.formulacao|default:'' }}" placeholder="Ex: Concentrado Emulsionável (EC)">
+                            </div>
+                        </div>
+                        <div class="mt-5 d-flex justify-content-between">
+                            <button type="button" class="btn btn-light btn-step prev-step"><i class="bi bi-arrow-left me-2"></i> Anterior</button>
+                            <button type="button" class="btn btn-primary btn-step next-step">Próximo <i class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Classificação -->
+                <div class="step-content" id="step-3">
+                    <div class="form-section-card">
+                        <h4 class="fw-bold mb-4 text-warning"><i class="bi bi-shield-lock-fill me-2"></i> Classificação e Perigosidade</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Categoria Toxicológica</label>
+                                <select name="categoria_toxicologica" class="form-select form-control-professional">
+                                    <option value="">Selecione a Categoria...</option>
+                                    {% for cat in categorias %}
+                                        <option value="{{ cat.id }}" {% if substancia.categoria_toxicologica_id == cat.id %}selected{% endif %}>{{ cat.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-professional">🔥 LIGAÇÃO AO PROTOCOLO</label>
+                                <select name="grupo_toxicologico" class="form-select form-control-professional">
+                                    <option value="">Selecione o Protocolo...</option>
+                                    {% for grupo in grupos_toxicologicos %}
+                                        <option value="{{ grupo.id }}" {% if substancia.grupo_toxicologico_id == grupo.id %}selected{% endif %}>{{ grupo.nome_grupo }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Classe OMS (Perigosidade Aguda)</label>
+                                <select name="classe_oms" class="form-select form-control-professional">
+                                    <option value="" {% if not substancia.classe_oms %}selected{% endif %}>Selecione a Classe...</option>
+                                    <option value="Ia" {% if substancia.classe_oms == 'Ia' %}selected{% endif %}>Classe Ia – Extremamente perigoso</option>
+                                    <option value="Ib" {% if substancia.classe_oms == 'Ib' %}selected{% endif %}>Classe Ib – Altamente perigoso</option>
+                                    <option value="II" {% if substancia.classe_oms == 'II' %}selected{% endif %}>Classe II – Moderadamente perigoso</option>
+                                    <option value="III" {% if substancia.classe_oms == 'III' %}selected{% endif %}>Classe III – Pouco perigoso</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-5 d-flex justify-content-between">
+                            <button type="button" class="btn btn-light btn-step prev-step"><i class="bi bi-arrow-left me-2"></i> Anterior</button>
+                            <button type="button" class="btn btn-primary btn-step next-step">Próximo <i class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Características -->
+                <div class="step-content" id="step-4">
+                    <div class="form-section-card">
+                        <h4 class="fw-bold mb-4 text-success"><i class="bi bi-card-text me-2"></i> Características Gerais</h4>
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label class="form-label-professional">Descrição Técnica Geral</label>
+                                <textarea name="caracteristicas" class="form-control form-control-professional" rows="6" placeholder="Descreva as propriedades e usos desta substância..." required>{{ substancia.caracteristicas|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="mt-5 d-flex justify-content-between">
+                            <button type="button" class="btn btn-light btn-step prev-step"><i class="bi bi-arrow-left me-2"></i> Anterior</button>
+                            <button type="button" class="btn btn-primary btn-step next-step">Próximo <i class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Quadro Clínico -->
+                <div class="step-content" id="step-5">
+                    <div class="form-section-card">
+                        <h4 class="fw-bold mb-4 text-danger"><i class="bi bi-heart-pulse-fill me-2"></i> Quadro Clínico</h4>
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <label class="form-label-professional">Sintomas e Sinais (Síndromes)</label>
+                                <textarea name="sindromes" class="form-control form-control-professional" rows="3" placeholder="Descreva o quadro clínico esperado...">{{ substancia.sindromes|default:'' }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label-professional">Conduta Médica Recomendada</label>
+                                <textarea name="conduta" class="form-control form-control-professional" rows="3" placeholder="Protocolo de atendimento...">{{ substancia.conduta|default:'' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="mt-5 d-flex justify-content-between">
+                            <button type="button" class="btn btn-light btn-step prev-step"><i class="bi bi-arrow-left me-2"></i> Anterior</button>
+                            <button type="button" class="btn btn-primary btn-step next-step">Próximo <i class="bi bi-arrow-right ms-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Anexos -->
+                <div class="step-content" id="step-6">
+                    <div class="form-section-card">
+                        <h4 class="fw-bold mb-4 text-secondary"><i class="bi bi-paperclip me-2"></i> Anexos</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Ficha Técnica (PDF)</label>
+                                <input type="file" name="anexo_pdf" id="id_anexo_pdf" class="form-control form-control-professional" accept="application/pdf">
+                                <div id="pdf-preview-container" class="mt-3 {% if not substancia.anexo_pdf %}d-none{% endif %}">
+                                    <div class="alert alert-info d-flex align-items-center py-2 px-3 border-0 shadow-sm" style="border-radius: 10px; background-color: #f0f9ff;">
+                                        <i class="bi bi-file-earmark-pdf-fill fs-4 text-danger me-3"></i>
+                                        <div>
+                                            <p class="mb-0 fw-bold text-dark small">Documento PDF {% if substancia.anexo_pdf %}Registrado{% else %}Carregado{% endif %}</p>
+                                            <span id="pdf-file-name" class="text-muted" style="font-size: 0.75rem;">
+                                                {% if substancia.anexo_pdf %}
+                                                    {{ substancia.anexo_pdf.name|truncatechars:30 }}
+                                                {% else %}
+                                                    arquivo.pdf
+                                                {% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label-professional">Imagem / Diagrama</label>
+                                <input type="file" name="anexo_imagem" id="id_anexo_imagem" class="form-control form-control-professional" accept="image/*">
+                                <div id="preview-container" class="mt-3 {% if not substancia.anexo_imagem %}d-none{% endif %}">
+                                    <p class="small text-muted mb-2">{% if substancia.anexo_imagem %}Imagem Registrada:{% else %}Pré-visualização:{% endif %}</p>
+                                    <div class="position-relative d-inline-block">
+                                        <img id="image-preview" src="{% if substancia.anexo_imagem %}{{ substancia.anexo_imagem.url }}{% else %}#{% endif %}" alt="Preview" class="img-thumbnail" style="max-height: 200px;">
+                                        <div id="ocr-loading" class="position-absolute top-0 start-0 w-100 h-100 d-none d-flex flex-column align-items-center justify-content-center" style="background: rgba(255,255,255,0.8); border-radius: 4px;">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Analisando...</span>
+                                            </div>
+                                            <span class="mt-2 fw-bold text-primary small">Analisando OCR...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-5 d-flex justify-content-between">
+                            <button type="button" class="btn btn-light btn-step prev-step"><i class="bi bi-arrow-left me-2"></i> Anterior</button>
+                            <button type="submit" class="btn btn-success btn-step shadow">Finalizar Registro <i class="bi bi-check-lg ms-2"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('multiStepForm');
+        const steps = Array.from(document.querySelectorAll('.step-content'));
+        const indicators = Array.from(document.querySelectorAll('.stepper-item'));
+        let currentStep = 0;
+
+        function updateStep(index) {
+            steps.forEach((step, i) => {
+                step.classList.toggle('active', i === index);
+            });
+            indicators.forEach((ind, i) => {
+                ind.classList.toggle('active', i === index);
+                ind.classList.toggle('completed', i < index);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.querySelectorAll('.next-step').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const inputs = steps[currentStep].querySelectorAll('input[required], select[required], textarea[required]');
+                let valid = true;
+                inputs.forEach(input => {
+                    if (!input.value) {
+                        input.classList.add('is-invalid');
+                        valid = false;
+                    } else {
+                        input.classList.remove('is-invalid');
+                    }
+                });
+
+                if (valid && currentStep < steps.length - 1) {
+                    currentStep++;
+                    updateStep(currentStep);
+                }
+            });
+        });
+
+        document.querySelectorAll('.prev-step').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentStep > 0) {
+                    currentStep--;
+                    updateStep(currentStep);
+                }
+            });
+        });
+
+        // Image Preview and OCR Loading Mockup/Logic
+        const imageInput = document.getElementById('id_anexo_imagem');
+        const previewContainer = document.getElementById('preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const ocrLoading = document.getElementById('ocr-loading');
+
+        imageInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                previewContainer.classList.remove('d-none');
+                ocrLoading.classList.remove('d-none');
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    
+                    // Simulate analysis time for UX
+                    setTimeout(() => {
+                        ocrLoading.classList.add('d-none');
+                    }, 2000);
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.classList.add('d-none');
+            }
+        });
+
+        // PDF Preview Logic
+        const pdfInput = document.getElementById('id_id_anexo_pdf') || document.getElementById('id_anexo_pdf');
+        const pdfPreviewContainer = document.getElementById('pdf-preview-container');
+        const pdfFileName = document.getElementById('pdf-file-name');
+
+        if (pdfInput) {
+            pdfInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file && file.type === 'application/pdf') {
+                    pdfFileName.textContent = file.name;
+                    pdfPreviewContainer.classList.remove('d-none');
+                } else {
+                    pdfPreviewContainer.classList.add('d-none');
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

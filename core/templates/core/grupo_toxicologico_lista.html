@@ -1,0 +1,138 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Grupos Toxicológicos - CIMETOX{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 bg-light min-vh-100">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12 px-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 mb-2">
+                    <li class="breadcrumb-item"><a href="{% url 'painel_principal' %}" class="text-decoration-none text-muted">Painel</a></li>
+                    <li class="breadcrumb-item"><a href="{% url 'substancia_menu' %}" class="text-decoration-none text-muted">Praguicidas</a></li>
+                    <li class="breadcrumb-item active fw-bold text-primary">Grupos Toxicológicos</li>
+                </ol>
+            </nav>
+            <div class="d-flex justify-content-between align-items-end">
+                <div>
+                    <h2 class="fw-bold mb-1 text-dark">Protocolos de Grupos</h2>
+                    <p class="text-muted mb-0">Gestão e monitorização de protocolos toxicológicos</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'substancia_menu' %}" class="btn btn-outline-secondary px-4 py-2 rounded-pill shadow-sm d-flex align-items-center">
+                        <i class="bi bi-arrow-left me-2"></i> Voltar
+                    </a>
+                    <a href="{% url 'grupo_toxicologico_create' %}" class="btn btn-primary px-4 py-2 rounded-pill shadow-sm d-flex align-items-center">
+                        <i class="bi bi-plus-lg me-2"></i> Novo Protocolo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row (Optional, for professional look) -->
+    <div class="row px-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 border-start border-primary border-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-primary-subtle p-3 rounded-3 me-3">
+                        <i class="bi bi-layers text-primary fs-4"></i>
+                    </div>
+                    <div>
+                        <h6 class="text-muted mb-0 small uppercase">Total de Grupos</h6>
+                        <h4 class="fw-bold mb-0">{{ grupos.count }}</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table Section -->
+    <div class="row px-3">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-white border-bottom">
+                            <tr>
+                                <th class="px-4 py-3 text-muted fw-semibold small text-uppercase">Grupo Toxicológico</th>
+                                <th class="py-3 text-muted fw-semibold small text-uppercase">Data de Registo</th>
+                                <th class="py-3 text-muted fw-semibold small text-uppercase">Estado</th>
+                                <th class="px-4 py-3 text-end text-muted fw-semibold small text-uppercase">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grupo in grupos %}
+                            <tr class="transition-all">
+                                <td class="px-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <i class="bi bi-journal-text text-primary fs-5"></i>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold text-dark d-block mb-0" style="font-size: 0.95rem;">{{ grupo.nome_grupo|upper }}</span>
+                                            <span class="text-muted small">ID: #{{ grupo.id|stringformat:"04d" }}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 text-muted small">
+                                    <i class="bi bi-calendar3 me-1"></i> {{ grupo.data_criacao|date:"d M Y" }}
+                                    <span class="d-block text-muted" style="font-size: 0.75rem;">{{ grupo.data_criacao|date:"H:i" }}</span>
+                                </td>
+                                <td class="py-3">
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill small fw-medium">Ativo</span>
+                                </td>
+                                <td class="px-4 py-3 text-end">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{% url 'grupo_toxicologico_detail' grupo.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm transition-all hover-lift" title="Ver Detalhes">
+                                            <i class="bi bi-eye me-1"></i> Ver
+                                        </a>
+                                        <a href="{% url 'grupo_toxicologico_edit' grupo.pk %}" class="btn btn-sm btn-outline-warning rounded-pill px-3 shadow-sm transition-all hover-lift" title="Editar">
+                                            <i class="bi bi-pencil me-1"></i> Editar
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 shadow-sm transition-all hover-lift" title="Eliminar" onclick="confirmDelete('{% url 'grupo_toxicologico_delete' grupo.pk %}', '{{ grupo.nome_grupo|escapejs }}')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <img src="https://illustrations.popsy.co/gray/data-analysis.svg" alt="No data" style="width: 150px;" class="mb-3">
+                                    <h5 class="text-muted fw-light">Nenhum protocolo encontrado</h5>
+                                    <a href="{% url 'grupo_toxicologico_create' %}" class="btn btn-primary btn-sm mt-2 px-4 rounded-pill">Criar Primeiro Grupo</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if grupos.count > 10 %}
+                <div class="card-footer bg-white border-top py-3 px-4 d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">A mostrar 1 a {{ grupos.count }} de {{ grupos.count }} registos</span>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item disabled"><a class="page-link border-0 rounded-circle me-1" href="#"><i class="bi bi-chevron-left"></i></a></li>
+                            <li class="page-item active"><a class="page-link border-0 rounded-circle me-1" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link border-0 rounded-circle" href="#"><i class="bi bi-chevron-right"></i></a></li>
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .transition-all { transition: all 0.2s ease-in-out; }
+    .transition-all:hover { background-color: rgba(13, 110, 253, 0.02) !important; }
+    .hover-lift:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important; }
+    .bg-primary-subtle { background-color: #e7f1ff !important; }
+    .avatar-sm { flex-shrink: 0; }
+    .table > :not(caption) > * > * { border-bottom-width: 1px; border-color: #f1f1f1; }
+    .breadcrumb-item + .breadcrumb-item::before { content: "›"; font-size: 1.2rem; line-height: 1; vertical-align: middle; }
+</style>
+{% endblock %}

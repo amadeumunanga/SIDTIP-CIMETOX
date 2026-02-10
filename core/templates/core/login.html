@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SIDTIP-CIMETOX</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            overflow: hidden;
+        }
+        
+        .login-wrapper {
+            display: flex;
+            width: 95%;
+            max-width: 1100px;
+            height: 650px;
+            gap: 2.5rem;
+        }
+
+        /* Coluna da Esquerda: Slideshow */
+        .slideshow-side {
+            flex: 1.2;
+            position: relative;
+            background: #fff;
+            border-radius: 35px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
+            display: none;
+        }
+
+        @media (min-width: 992px) {
+            .slideshow-side {
+                display: block;
+            }
+        }
+
+        .carousel, .carousel-inner, .carousel-item {
+            height: 100%;
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .carousel-caption-custom {
+            position: absolute;
+            bottom: 30px;
+            left: 25px;
+            right: 25px;
+            background: rgba(30, 58, 138, 0.9);
+            padding: 1.5rem 2rem;
+            border-radius: 18px;
+            color: white;
+            text-align: left;
+        }
+
+        .carousel-caption-custom h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .carousel-caption-custom p {
+            font-size: 1rem;
+            margin: 0.3rem 0 0;
+            opacity: 0.9;
+        }
+
+        /* Coluna da Direita: Formulário */
+        .form-side {
+            flex: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 991px) {
+            .form-side { flex: 1; }
+        }
+
+        .login-box {
+            width: 100%;
+            background: white;
+            border-radius: 35px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .login-header {
+            background: linear-gradient(90deg, #1e3a8a 0%, #10b981 100%);
+            padding: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            color: white;
+        }
+
+        .login-header i {
+            font-size: 2.2rem;
+        }
+
+        .login-header h2 {
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.6rem;
+            letter-spacing: 0.5px;
+        }
+
+        .login-body {
+            padding: 2.5rem 3rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .form-control {
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: #1e3a8a;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+            background-color: #fff;
+        }
+
+        .input-group-text {
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+            color: #94a3b8;
+            border-radius: 8px;
+        }
+
+        /* Requisitos de Senha */
+        .password-requirements {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+        .requirement-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+        .requirement-item i {
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+            color: #cbd5e1;
+        }
+        .requirement-item.met {
+            color: #10b981;
+            font-weight: 500;
+        }
+        .requirement-item.met i {
+            color: #10b981;
+        }
+        .requirement-item.unmet {
+            color: #ef4444;
+        }
+        .requirement-item.unmet i {
+            color: #ef4444;
+        }
+
+        .btn-login {
+            background: linear-gradient(90deg, #8b5cf6 0%, #10b981 100%);
+            border: none;
+            color: white;
+            padding: 0.9rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            transition: all 0.3s;
+            opacity: 0.9;
+        }
+        .btn-login:hover {
+            opacity: 1;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .forgot-password {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-top: 1.8rem;
+            color: #1e3a8a;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .forgot-password:hover {
+            text-decoration: underline;
+        }
+
+        .register-footer {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1rem;
+            color: #64748b;
+        }
+        .register-footer a {
+            color: #10b981;
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .register-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .alert-dismissible .btn-close {
+            padding: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <!-- Slideshow Side -->
+        <div class="slideshow-side">
+            {% if slides %}
+            <div id="loginCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+                <div class="carousel-inner">
+                    {% for slide in slides %}
+                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                        <img src="{{ slide.imagem.url }}" alt="{{ slide.titulo }}">
+                        <div class="carousel-caption-custom">
+                            <h3>{{ slide.titulo }}</h3>
+                            <p>{{ slide.descricao }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="d-flex align-items-center justify-content-center h-100 text-primary p-5 text-center">
+                <div>
+                    <h2 class="fw-bold mb-3">SIDTIP-CIMETOX</h2>
+                    <p class="opacity-75">Sistema de Gestão e Informação Toxicológica</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Form Side -->
+        <div class="form-side">
+            <div class="login-box">
+                <div class="login-header">
+                    <i class="bi bi-person-circle"></i>
+                    <h2>SIDTIP-CIMETOX</h2>
+                </div>
+
+                <div class="login-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-danger alert-dismissible fade show border-0 border-start border-4 border-danger shadow-sm mb-4" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-exclamation-triangle-fill me-3 fs-4"></i>
+                                <span class="fw-medium">{{ message }}</span>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label">Nome de Usuário</label>
+                            <div class="input-group has-validation">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-person"></i></span>
+                                <input type="text" name="username" id="username" class="form-control border-start-0 bg-white" placeholder="Digite seu usuário" required autofocus>
+                                <span class="input-group-text bg-white border-start-0 d-none" id="usernameStatus">
+                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <label class="form-label">Senha</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-lock"></i></span>
+                                <input type="password" name="password" id="password" class="form-control border-start-0 border-end-0 bg-white" placeholder="Digite sua senha" required>
+                                <span class="input-group-text bg-white" id="togglePassword" style="cursor: pointer;">
+                                    <i class="bi bi-eye-slash"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="password-requirements" id="requirementsBox">
+                            <p class="fw-bold mb-3 small text-dark">Requisitos de Senha:</p>
+                            <div class="requirement-item" id="req-length">
+                                <i class="bi bi-check-circle"></i> Mínimo 8 caracteres
+                            </div>
+                            <div class="requirement-item" id="req-upper">
+                                <i class="bi bi-check-circle"></i> Pelo menos uma letra maiúscula
+                            </div>
+                            <div class="requirement-item" id="req-lower">
+                                <i class="bi bi-check-circle"></i> Pelo menos uma letra minúscula
+                            </div>
+                            <div class="requirement-item" id="req-number">
+                                <i class="bi bi-check-circle"></i> Pelo menos um número
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-login w-100">
+                            <i class="bi bi-box-arrow-in-right"></i> Entrar
+                        </button>
+                    </form>
+
+                    <a href="{% url 'esqueci_senha' %}" class="forgot-password">
+                        <i class="bi bi-key"></i> Esqueceu a senha?
+                    </a>
+                </div>
+
+                <div class="register-footer">
+                    Não tem uma conta? <a href="{% url 'registro' %}">Registre-se</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('password');
+            const togglePassword = document.getElementById('togglePassword');
+            const usernameInput = document.getElementById('username');
+            const usernameStatus = document.getElementById('usernameStatus');
+
+            // Validação visual do nome de usuário
+            usernameInput.addEventListener('input', function() {
+                if (this.value.trim().length >= 3) {
+                    usernameStatus.classList.remove('d-none');
+                    this.classList.add('is-valid');
+                    this.style.borderColor = '#10b981';
+                } else {
+                    usernameStatus.classList.add('d-none');
+                    this.classList.remove('is-valid');
+                    this.style.borderColor = '';
+                }
+            });
+
+            // Toggle visibilidade da senha
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.querySelector('i').classList.toggle('bi-eye');
+                this.querySelector('i').classList.toggle('bi-eye-slash');
+            });
+
+            // Validação de requisitos de senha em tempo real
+            passwordInput.addEventListener('input', function() {
+                const val = this.value;
+                if (val.length > 0) {
+                    updateRequirement('req-length', val.length >= 8);
+                    updateRequirement('req-upper', /[A-Z]/.test(val));
+                    updateRequirement('req-lower', /[a-z]/.test(val));
+                    updateRequirement('req-number', /[0-9]/.test(val));
+                } else {
+                    resetRequirements();
+                }
+            });
+
+            function resetRequirements() {
+                ['req-length', 'req-upper', 'req-lower', 'req-number'].forEach(id => {
+                    const element = document.getElementById(id);
+                    const icon = element.querySelector('i');
+                    element.classList.remove('met', 'unmet');
+                    icon.className = 'bi bi-check-circle';
+                });
+            }
+
+            function updateRequirement(id, met) {
+                const element = document.getElementById(id);
+                const icon = element.querySelector('i');
+                if (met) {
+                    element.classList.add('met');
+                    element.classList.remove('unmet');
+                    icon.className = 'bi bi-check-circle-fill';
+                } else {
+                    element.classList.remove('met');
+                    element.classList.add('unmet');
+                    icon.className = 'bi bi-x-circle-fill';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

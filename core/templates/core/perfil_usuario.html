@@ -1,0 +1,243 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Meu Perfil - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<style>
+    .profile-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #059669 100%);
+        height: 120px;
+        border-radius: 15px 15px 0 0;
+        position: relative;
+        margin-bottom: 50px;
+    }
+    .profile-avatar-wrapper {
+        position: absolute;
+        bottom: -40px;
+        left: 30px;
+    }
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background: #f8fafc;
+        object-fit: cover;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .avatar-edit-btn {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        color: #1e3a8a;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.8rem;
+    }
+    .profile-card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+    .section-title {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #64748b;
+        font-weight: 700;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+    }
+    .form-control-modern {
+        border-radius: 8px;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        background-color: #f8fafc;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+    .card-body.p-lg-5 {
+        padding: 1.5rem !important;
+    }
+    .row.g-4.mb-5 {
+        margin-bottom: 1.5rem !important;
+    }
+    .mt-5.pt-4 {
+        margin-top: 1.5rem !important;
+        padding-top: 1rem !important;
+    }
+    .gap-3 {
+        gap: 0.5rem !important;
+    }
+    .btn {
+        padding: 8px 20px !important;
+        font-size: 0.9rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Coluna da Esquerda: Resumo -->
+        <div class="col-lg-4 mb-4">
+            <div class="card profile-card h-100">
+                <div class="profile-header">
+                    <div class="profile-avatar-wrapper">
+                        <div class="position-relative">
+                            {% if perfil.foto %}
+                                <img src="{{ perfil.foto.url }}" alt="Avatar" class="profile-avatar" id="avatarPreview">
+                            {% else %}
+                                <div id="avatarPreviewContainer">
+                                    <div class="profile-avatar d-flex align-items-center justify-content-center text-primary fs-1" id="avatarPlaceholder">
+                                        <i class="bi bi-person-fill"></i>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <label for="foto" class="avatar-edit-btn">
+                                <i class="bi bi-camera-fill"></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pt-2 text-center text-lg-start px-4">
+                    <h4 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h4>
+                    <p class="text-muted small mb-3">@{{ user.username }}</p>
+                    
+                    <div class="mb-4">
+                        {% if perfil.nivel_acesso == 'admin' %}
+                            <span class="badge bg-primary px-3 py-2 rounded-pill"><i class="bi bi-shield-check me-1"></i> Administrador</span>
+                        {% elif perfil.nivel_acesso == 'tecnico' %}
+                            <span class="badge bg-success px-3 py-2 rounded-pill"><i class="bi bi-gear-wide-connected me-1"></i> Técnico/Pesquisador</span>
+                        {% elif perfil.nivel_acesso == 'leitor' %}
+                            <span class="badge bg-secondary px-3 py-2 rounded-pill"><i class="bi bi-eye me-1"></i> Leitor (Consulta)</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="bi bi-hourglass-split me-1"></i> Pendente</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="border-top pt-4">
+                        <div class="section-title">
+                            <i class="bi bi-info-circle"></i> Resumo da Conta
+                        </div>
+                        <div class="mb-3">
+                            <div class="info-label">MEMBRO DESDE</div>
+                            <div class="info-value">{{ user.date_joined|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="info-label">ÚLTIMO ACESSO</div>
+                            <div class="info-value">{{ user.last_login|date:"d/m/Y H:i"|default:"Primeiro acesso" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna da Direita: Formulário de Edição -->
+        <div class="col-lg-8">
+            <div class="card profile-card">
+                <div class="card-body p-4 p-lg-5">
+                    <form method="post" enctype="multipart/form-data" id="profileForm">
+                        {% csrf_token %}
+                        <input type="file" name="foto" id="foto" class="d-none" accept="image/*" onchange="previewImage(this)">
+                        
+                        <div class="section-title">
+                            <i class="bi bi-person"></i> Informações Pessoais
+                        </div>
+                        
+                        <div class="row g-4 mb-5">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Nome Próprio</label>
+                                <input type="text" name="first_name" class="form-control form-control-modern" value="{{ user.first_name }}" placeholder="Ex: João">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Apelido</label>
+                                <input type="text" name="last_name" class="form-control form-control-modern" value="{{ user.last_name }}" placeholder="Ex: Silva">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Endereço de Email</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" name="email" class="form-control form-control-modern border-start-0" value="{{ user.email }}" placeholder="joao@exemplo.com">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Contacto Telefónico</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-phone"></i></span>
+                                    <input type="text" name="telefone" class="form-control form-control-modern border-start-0" value="{{ perfil.telefone }}" placeholder="9xx xxx xxx">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">
+                            <i class="bi bi-shield-lock"></i> Segurança e Acesso
+                        </div>
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Nome de Utilizador</label>
+                                <input type="text" class="form-control form-control-modern bg-light" value="{{ user.username }}" readonly disabled>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Nível de Acesso Atribuído</label>
+                                <input type="text" class="form-control form-control-modern bg-light" value="{{ perfil.get_nivel_acesso_display }}" readonly disabled>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-3 mt-5 pt-4 border-top">
+                            <a href="{% url 'painel_principal' %}" class="btn btn-light px-4 py-2 rounded-pill fw-bold border">
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5 py-2 rounded-pill fw-bold shadow-sm" style="background: #1e3a8a; border: none;">
+                                <i class="bi bi-check2-circle me-2"></i> Guardar Alterações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                let preview = document.getElementById('avatarPreview');
+                
+                if (!preview) {
+                    // Se não houver imagem prévia (apenas o placeholder), cria o elemento img
+                    const container = document.getElementById('avatarPreviewContainer');
+                    const placeholder = document.getElementById('avatarPlaceholder');
+                    
+                    if (container && placeholder) {
+                        preview = document.createElement('img');
+                        preview.id = 'avatarPreview';
+                        preview.alt = 'Avatar';
+                        preview.className = 'profile-avatar';
+                        preview.style.objectFit = 'cover';
+                        
+                        container.parentNode.replaceChild(preview, container);
+                    }
+                }
+                
+                if (preview) {
+                    preview.src = e.target.result;
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

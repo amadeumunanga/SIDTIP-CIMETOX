@@ -1,0 +1,337 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Categorias Toxicológicas - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 10px;">
+    <!-- Breadcrumb -->
+    <div class="px-4 mb-2">
+        <small class="text-muted"><i class="bi bi-tags me-1"></i> Praguicida > Categorias Toxicológicas</small>
+    </div>
+
+    <style>
+        /* Estilos para evitar trepidação da modal */
+        .modal.fade .modal-dialog {
+            transition: none !important;
+            transform: none !important;
+        }
+        .modal-content {
+            backface-visibility: hidden;
+            -webkit-font-smoothing: subpixel-antialiased;
+        }
+        /* Garantir que o backdrop não cause saltos de scroll */
+        body.modal-open {
+            overflow: hidden !important;
+            padding-right: 0 !important;
+        }
+    </style>
+
+    <!-- Banner de Boas-vindas -->
+    <div style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; padding: 15px 0; border-radius: 8px;" class="mx-4 mb-3 shadow-sm">
+        <div class="container text-center">
+            <h2 style="margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: 1px;">CATEGORIAS TOXICOLÓGICAS</h2>
+            <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 0.95rem;">Gestão de Classificações de Risco e Identificação Visual</p>
+        </div>
+    </div>
+
+    <!-- Ações e Busca -->
+    <div class="px-4 mb-4 d-flex justify-content-between align-items-center">
+        <a href="{% url 'painel_principal' %}" class="btn btn-outline-secondary btn-sm shadow-sm bg-white">
+            <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel
+        </a>
+        <button type="button" class="btn btn-warning btn-sm shadow-sm text-white fw-bold" data-bs-toggle="modal" data-bs-target="#categoriaModal">
+            <i class="bi bi-plus-lg me-1"></i> Nova Categoria
+        </button>
+    </div>
+
+    <!-- Modal para Nova/Editar Categoria -->
+    <div class="modal fade" id="categoriaModal" tabindex="-1" aria-labelledby="categoriaModalLabel" aria-hidden="true" style="z-index: 1060;">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" style="margin-top: 6rem; margin-bottom: 2rem;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;">
+                <div class="modal-header border-0 pb-0 px-4 pt-4 position-sticky top-0 bg-white" style="z-index: 10; padding-top: 3.5rem !important; padding-bottom: 1rem !important;">
+                    <h4 class="modal-title fw-bold mt-2" id="categoriaModalLabel">Nova Categoria Toxicológica</h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form action="{% url 'categoria_create' %}" method="post" id="categoriaForm">
+                        {% csrf_token %}
+                        <div class="row g-4">
+                            <!-- Seção: Identificação Básica -->
+                            <div class="col-12">
+                                <h6 class="text-warning fw-bold text-uppercase small border-bottom pb-2">Identificação Básica</h6>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Nome da Categoria</label>
+                                <input type="text" name="nome" class="form-control form-control-lg border-0 bg-light" required placeholder="Ex: Extremamente Tóxico" style="border-radius: 12px;">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Código</label>
+                                <select name="codigo" class="form-select form-select-lg border-0 bg-light" required style="border-radius: 12px;">
+                                    <option value="Ia">Ia</option>
+                                    <option value="Ib">Ib</option>
+                                    <option value="II">II</option>
+                                    <option value="III">III</option>
+                                    <option value="U">U</option>
+                                </select>
+                            </div>
+
+                            <!-- Seção: Classificação e Norma -->
+                            <div class="col-12 mt-4">
+                                <h6 class="text-warning fw-bold text-uppercase small border-bottom pb-2">Classificação e Normas</h6>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Base Normativa</label>
+                                <div class="input-group">
+                                    <select name="base_normativa" id="base_normativa" class="form-select border-0 bg-light" required style="border-radius: 12px 0 0 12px;">
+                                        <option value="OMS 2020">OMS 2020</option>
+                                        <option value="OMS 2019">OMS 2019</option>
+                                        <option value="GHS">GHS</option>
+                                    </select>
+                                    <button class="btn btn-light border-0 px-3" type="button" data-bs-toggle="modal" data-bs-target="#novaBaseModal" style="border-radius: 0 12px 12px 0;">
+                                        <i class="bi bi-plus-circle"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Perigosidade</label>
+                                <select name="nivel_perigosidade" class="form-select border-0 bg-light" required style="border-radius: 12px;">
+                                    <option value="1">1 - Muito alto</option>
+                                    <option value="2">2 - Alto</option>
+                                    <option value="3" selected>3 - Moderado</option>
+                                    <option value="4">4 - Baixo</option>
+                                    <option value="5">5 - Muito baixo</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Estado</label>
+                                <select name="estado" class="form-select border-0 bg-light" required style="border-radius: 12px;">
+                                    <option value="ativo" selected>Ativo</option>
+                                    <option value="inativo">Inativo</option>
+                                </select>
+                            </div>
+
+                            <!-- Seção: Visual e Detalhes -->
+                            <div class="col-12 mt-4">
+                                <h6 class="text-warning fw-bold text-uppercase small border-bottom pb-2">Identificação Visual e Detalhes</h6>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Cor de Identificação (OMS)</label>
+                                <div class="d-flex gap-3 mb-2 p-2 bg-light rounded-pill justify-content-center" style="width: fit-content;">
+                                    <div class="oms-color-circle" style="background-color: #FF0000; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 3px solid #000; transition: transform 0.2s;" onclick="selectOMSColor('#FF0000', this)" title="Vermelho"></div>
+                                    <div class="oms-color-circle" style="background-color: #FFFF00; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s;" onclick="selectOMSColor('#FFFF00', this)" title="Amarelo"></div>
+                                    <div class="oms-color-circle" style="background-color: #0000FF; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s;" onclick="selectOMSColor('#0000FF', this)" title="Azul"></div>
+                                    <div class="oms-color-circle" style="background-color: #008000; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; border: 3px solid transparent; transition: transform 0.2s;" onclick="selectOMSColor('#008000', this)" title="Verde"></div>
+                                </div>
+                                <input type="hidden" name="cor" id="id_cor" value="#FF0000">
+                            </div>
+                            
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Critério Técnico</label>
+                                <textarea name="criterio_tecnico" class="form-control border-0 bg-light" rows="2" placeholder="Critérios técnicos..." style="border-radius: 12px;"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Descrição</label>
+                                <textarea name="descricao" class="form-control border-0 bg-light" rows="2" placeholder="Descrição da categoria..." style="border-radius: 12px;"></textarea>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold small text-muted text-uppercase">Observações</label>
+                                <textarea name="observacoes" class="form-control border-0 bg-light" rows="2" placeholder="Observações adicionais..." style="border-radius: 12px;"></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 px-0 pb-0">
+                            <button type="button" class="btn btn-light fw-bold py-2 px-4 me-auto" data-bs-dismiss="modal" style="border-radius: 12px;">Cancelar</button>
+                            <button type="submit" class="btn btn-warning text-white fw-bold py-2 px-5 shadow-sm" style="border-radius: 12px;">
+                                <i class="bi bi-check-lg me-2"></i> Salvar Categoria
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Nova Base Normativa -->
+    <div class="modal" id="novaBaseModal" tabindex="-1" aria-hidden="true" style="z-index: 1080;">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                    <h6 class="modal-title fw-bold text-uppercase small text-muted">Nova Base Normativa</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Nome da Base</label>
+                        <input type="text" id="novo_nome_base" class="form-control border-0 bg-light" placeholder="Ex: EPA 2024" style="border-radius: 10px;">
+                    </div>
+                    <button type="button" class="btn btn-warning w-100 text-white fw-bold py-2 shadow-sm" style="border-radius: 10px;" onclick="confirmarNovaBase()">
+                        Adicionar Base
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function confirmarNovaBase() {
+        const input = document.getElementById('novo_nome_base');
+        const nome = input.value.trim();
+        if (nome) {
+            const select = document.getElementById('base_normativa');
+            const option = document.createElement('option');
+            option.value = nome;
+            option.text = nome;
+            option.selected = true;
+            select.add(option);
+            
+            // Limpar e fechar
+            input.value = '';
+            bootstrap.Modal.getInstance(document.getElementById('novaBaseModal')).hide();
+        }
+    }
+
+    function selectOMSColor(color, element) {
+        document.getElementById('id_cor').value = color;
+        document.querySelectorAll('.oms-color-circle').forEach(el => el.style.borderColor = 'transparent');
+        element.style.borderColor = '#000';
+    }
+
+    function editarCategoria(id, nome, codigo, base, nivel, cor, estado, criterio, descricao, obs) {
+        const modal = new bootstrap.Modal(document.getElementById('categoriaModal'));
+        const form = document.getElementById('categoriaForm');
+        const label = document.getElementById('categoriaModalLabel');
+        
+        label.innerText = 'Editar Categoria Toxicológica';
+        form.action = `/categorias/${id}/editar/`;
+        
+        form.nome.value = nome;
+        form.codigo.value = codigo;
+        form.nivel_perigosidade.value = nivel;
+        form.estado.value = estado;
+        form.criterio_tecnico.value = criterio;
+        form.descricao.value = descricao;
+        form.observacoes.value = obs;
+        
+        // Tratar Base Normativa (pode ser dinâmica)
+        let selectBase = form.base_normativa;
+        let found = false;
+        for (let i = 0; i < selectBase.options.length; i++) {
+            if (selectBase.options[i].value === base) {
+                selectBase.selectedIndex = i;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            const option = document.createElement('option');
+            option.value = base;
+            option.text = base;
+            option.selected = true;
+            selectBase.add(option);
+        }
+        
+        // Selecionar Cor
+        selectOMSColor(cor, document.querySelector(`.oms-color-circle[style*="${cor.toUpperCase()}"]`) || document.querySelector(`.oms-color-circle[style*="${cor.toLowerCase()}"]`));
+        
+        modal.show();
+    }
+    
+    // Reset modal when closed
+    document.getElementById('categoriaModal').addEventListener('hidden.bs.modal', function () {
+        const form = document.getElementById('categoriaForm');
+        const label = document.getElementById('categoriaModalLabel');
+        label.innerText = 'Nova Categoria Toxicológica';
+        form.action = "{% url 'categoria_create' %}";
+        form.reset();
+        selectOMSColor('#FF0000', document.querySelector('.oms-color-circle'));
+    });
+    </script>
+
+    <!-- Tabela de Categorias -->
+    <div class="container-fluid px-4">
+        <div class="card border-0 shadow-sm mb-5">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Código</th>
+                                <th>Nome da Categoria</th>
+                                <th>Cor de Identificação</th>
+                                <th>Descrição</th>
+                                <th class="text-end pe-4">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cat in categorias %}
+                            <tr>
+                                <td class="ps-4 fw-bold text-primary">{{ cat.codigo }}</td>
+                                <td class="fw-bold">
+                                    {{ cat.nome }}
+                                    {% if cat.estado == 'inativo' %}
+                                        <span class="badge bg-secondary ms-2">Inativo</span>
+                                    {% else %}
+                                        <span class="badge bg-success ms-2">Ativo</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div style="width: 24px; height: 24px; background-color: {{ cat.cor }}; border-radius: 50%; border: 1px solid #ddd;" class="me-2"></div>
+                                        <small class="text-muted">{{ cat.base_normativa }}</small>
+                                    </div>
+                                </td>
+                                <td><small class="text-muted">{{ cat.descricao|truncatechars:100 }}</small></td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" 
+                                                onclick="editarCategoria('{{ cat.id }}', '{{ cat.nome|escapejs }}', '{{ cat.codigo|escapejs }}', '{{ cat.base_normativa|escapejs }}', '{{ cat.nivel_perigosidade }}', '{{ cat.cor|escapejs }}', '{{ cat.estado|escapejs }}', '{{ cat.criterio_tecnico|escapejs }}', '{{ cat.descricao|escapejs }}', '{{ cat.observacoes|escapejs }}')"
+                                                title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ cat.id }}" title="Eliminar">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Modal Deletar -->
+                                    <div class="modal" id="deleteModal{{ cat.id }}" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                                                <div class="modal-header border-0 pb-0 pt-4 px-4">
+                                                    <h5 class="modal-title fw-bold text-danger">
+                                                        <i class="bi bi-exclamation-triangle me-2"></i>Remover Categoria
+                                                    </h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body text-start py-4 px-4">
+                                                    <p class="mb-2">Tem certeza que deseja remover a categoria <strong>{{ cat.nome }}</strong>?</p>
+                                                    <div class="alert alert-light border-0 mb-0 py-2 px-3" style="background-color: #fff5f5; border-radius: 10px;">
+                                                        <small class="text-danger fw-medium"><i class="bi bi-info-circle me-1"></i> Esta ação não pode ser desfeita e pode afetar praguicidas vinculados.</small>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-0 pt-0 px-4 pb-4 d-flex justify-content-end gap-2">
+                                                    <button type="button" class="btn btn-light fw-bold py-2 px-4" data-bs-dismiss="modal" style="border-radius: 10px;">Cancelar</button>
+                                                    <a href="{% url 'categoria_delete' cat.id %}" class="btn btn-danger fw-bold py-2 px-4 shadow-sm" style="border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; position: relative; z-index: 1080;">
+                                                        Confirmar Remoção
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">
+                                    <i class="bi bi-tags fs-1 d-block mb-3 opacity-25"></i>
+                                    Nenhuma categoria cadastrada.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

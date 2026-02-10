@@ -1,0 +1,178 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Protocolo Clínico: {{ grupo.nome_grupo }} - CIMETOX{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 bg-white min-vh-100">
+    <!-- Header de Relatório Médico -->
+    <div class="row mb-4 px-4 border-bottom pb-4 align-items-center">
+        <div class="col-md-8">
+            <div class="d-flex align-items-center mb-3">
+                <div class="bg-primary text-white p-3 rounded-4 me-3 shadow-sm">
+                    <i class="bi bi-file-earmark-medical fs-1"></i>
+                </div>
+                <div>
+                    <h6 class="text-primary fw-bold text-uppercase mb-1" style="letter-spacing: 2px;">CIMETOX - Protocolo Técnico</h6>
+                    <h1 class="fw-black text-dark mb-0 display-5">{{ grupo.nome_grupo|upper }}</h1>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end d-flex flex-column justify-content-center">
+            <div class="d-flex gap-2 justify-content-md-end mb-2">
+                <a href="{% url 'grupo_toxicologico_lista' %}" class="btn btn-outline-secondary rounded-pill px-4 shadow-sm fw-bold">
+                    <i class="bi bi-arrow-left me-2"></i> VOLTAR
+                </a>
+                <a href="{% url 'grupo_toxicologico_edit' grupo.pk %}" class="btn btn-warning rounded-pill px-4 shadow-sm fw-bold">
+                    <i class="bi bi-pencil-square me-2"></i> EDITAR
+                </a>
+                <a href="{% url 'grupo_toxicologico_pdf' grupo.pk %}" target="_blank" class="btn btn-outline-dark rounded-pill px-4 shadow-sm fw-bold">
+                    <i class="bi bi-file-pdf me-2"></i> GERAR PDF
+                </a>
+            </div>
+            <p class="text-muted small mb-0 text-md-end">Última atualização: <span class="fw-bold">{{ grupo.data_atualizacao|date:"d/m/Y H:i" }}</span></p>
+        </div>
+    </div>
+
+    <!-- Grid de Relatório Clínico -->
+    <div class="row px-4 g-4">
+        <!-- Coluna Esquerda: Ciência e Caracterização -->
+        <div class="col-lg-7">
+            <!-- Seção 1: Características Gerais -->
+            <section class="mb-5">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-primary rounded-pill me-3 px-3 py-2">01</span>
+                    <h4 class="fw-bold mb-0 text-primary-emphasis">Características Gerais</h4>
+                </div>
+                <div class="bg-light p-4 rounded-4 border-start border-primary border-5 shadow-sm">
+                    <div class="lead text-dark" style="line-height: 1.8;">
+                        {{ grupo.caracteristicas_gerais|default:"Sem informação disponível."|linebreaks }}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 2: Cinética e Dinâmica -->
+            <section class="mb-5">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-info rounded-pill me-3 px-3 py-2 text-white">02</span>
+                    <h4 class="fw-bold mb-0 text-info-emphasis">Perfil Toxicológico</h4>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-info-subtle rounded-4 p-4 h-100 shadow-sm">
+                            <h6 class="fw-bold text-info text-uppercase mb-3"><i class="bi bi-diagram-3 me-2"></i>Toxicocinética</h6>
+                            <div class="text-dark small">{{ grupo.oxicocinetica|default:"Sem registo."|linebreaks }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-0 bg-info-subtle rounded-4 p-4 h-100 shadow-sm">
+                            <h6 class="fw-bold text-info text-uppercase mb-3"><i class="bi bi-activity me-2"></i>Toxicodinâmica</h6>
+                            <div class="text-dark small">{{ grupo.toxicodinamica|default:"Sem registo."|linebreaks }}</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção 3: Protocolo Geral -->
+            <section class="mb-5">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-success rounded-pill me-3 px-3 py-2">03</span>
+                    <h4 class="fw-bold mb-0 text-success-emphasis">Protocolo Geral de Tratamento</h4>
+                </div>
+                <div class="card border-success border-2 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-4 bg-success-subtle">
+                        <div class="fs-5 text-success-emphasis fw-medium" style="line-height: 1.6;">
+                            {{ grupo.protocolo_geral_tratamento|default:"Aguardando definição de protocolo."|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Coluna Direita: Manifestações e Intervenção Urgente -->
+        <div class="col-lg-5">
+            <!-- Alerta Clínico: Quadro Clínico -->
+            <section class="mb-5">
+                <div class="card border-0 bg-danger rounded-4 shadow overflow-hidden">
+                    <div class="card-header bg-danger border-0 py-3 px-4 d-flex align-items-center">
+                        <i class="bi bi-exclamation-triangle-fill text-white fs-3 me-3 animate-pulse"></i>
+                        <h4 class="fw-bold mb-0 text-white">Quadro Clínico</h4>
+                    </div>
+                    <div class="card-body p-4 bg-white m-1 rounded-4">
+                        <div class="text-danger-emphasis fw-bold mb-0" style="font-size: 1.1rem;">
+                            {{ grupo.quadro_clinico|default:"Manifestações não descritas."|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diagnóstico -->
+            <section class="mb-4">
+                <h5 class="fw-bold mb-3 d-flex align-items-center text-secondary">
+                    <i class="bi bi-search me-2"></i> Critérios de Diagnóstico
+                </h5>
+                <div class="p-4 bg-light rounded-4 border border-secondary-subtle">
+                    {{ grupo.diagnostico|default:"Critérios pendentes."|linebreaks }}
+                </div>
+            </section>
+
+            <!-- Medidas e Antídotos -->
+            <section class="mb-4">
+                <h5 class="fw-bold mb-3 d-flex align-items-center text-success">
+                    <i class="bi bi-capsule me-2"></i> Medidas Específicas & Antídotos
+                </h5>
+                <div class="bg-success p-1 rounded-4 mb-3">
+                    <div class="bg-white p-3 rounded-3">
+                        <span class="text-success fw-bold small d-block mb-1 text-uppercase">Antídotos Prioritários</span>
+                        <div class="fw-bold">{{ grupo.antidotos|default:"Sem antídoto específico."|linebreaks }}</div>
+                    </div>
+                </div>
+                <div class="p-4 bg-light rounded-4 border border-success-subtle">
+                    <h6 class="fw-bold text-success small text-uppercase mb-2">Medidas de Ordem Geral</h6>
+                    <div class="small mb-3">{{ grupo.medidas_ordem_geral|default:"--" }}</div>
+                    
+                    <h6 class="fw-bold text-success small text-uppercase mb-2">Intervenção Específica</h6>
+                    <div class="small">{{ grupo.medidas_especificas|default:"--" }}</div>
+                </div>
+            </section>
+
+            <!-- Referências Rodapé -->
+            <section>
+                <div class="card border-0 bg-dark text-white rounded-4 p-4 shadow-sm">
+                    <h6 class="fw-bold text-uppercase small mb-3 border-bottom border-secondary pb-2"><i class="bi bi-book me-2"></i>Referências Bibliográficas</h6>
+                    <div class="small text-secondary" style="font-size: 0.8rem;">
+                        {{ grupo.referencias|default:"Sem fontes registadas."|linebreaks }}
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+    
+    body { font-family: 'Inter', sans-serif; }
+    .fw-black { font-weight: 900; }
+    .bg-info-subtle { background-color: #f0faff !important; }
+    .bg-danger-subtle { background-color: #fff5f5 !important; }
+    .bg-success-subtle { background-color: #f0fff4 !important; }
+    
+    .animate-pulse {
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.1); opacity: 0.8; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media print {
+        .btn, .breadcrumb { display: none !important; }
+        .container-fluid { padding: 0 !important; }
+        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+        .bg-light { background-color: #fff !important; }
+        .bg-primary, .bg-danger, .bg-dark { color: #000 !important; background-color: #eee !important; }
+    }
+</style>
+{% endblock %}

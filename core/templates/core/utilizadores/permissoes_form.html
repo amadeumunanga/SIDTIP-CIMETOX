@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Permissões de {{ usuario_alvo.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0 pt-4 px-4">
+            <h4 class="fw-bold text-dark"><i class="bi bi-shield-lock me-2"></i>Gestão de Permissões: {{ usuario_alvo.get_full_name|default:usuario_alvo.username }}</h4>
+        </div>
+        <div class="card-body p-4">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-3 p-3 border rounded">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" name="pode_gerir_praguicidas" id="id_praguicidas" {% if perfil.pode_gerir_praguicidas %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="id_praguicidas">Gerir Praguicidas</label>
+                            <p class="text-muted small mb-0 mt-1">Permite criar, editar e excluir substâncias.</p>
+                        </div>
+                        <div class="form-check form-switch mb-3 p-3 border rounded">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" name="pode_gerir_protocolos" id="id_protocolos" {% if perfil.pode_gerir_protocolos %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="id_protocolos">Gerir Protocolos</label>
+                            <p class="text-muted small mb-0 mt-1">Permite gerenciar grupos toxicológicos e condutas.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch mb-3 p-3 border rounded">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" name="pode_gerir_usuarios" id="id_usuarios" {% if perfil.pode_gerir_usuarios %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="id_usuarios">Gerir Usuários</label>
+                            <p class="text-muted small mb-0 mt-1">Permite gerenciar acessos e outros utilizadores.</p>
+                        </div>
+                        <div class="form-check form-switch mb-3 p-3 border rounded">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" name="pode_gerir_documentos" id="id_documentos" {% if perfil.pode_gerir_documentos %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="id_documentos">Gerir Documentos</label>
+                            <p class="text-muted small mb-0 mt-1">Permite upload e gestão de ficheiros.</p>
+                        </div>
+                        <div class="form-check form-switch mb-3 p-3 border rounded">
+                            <input class="form-check-input ms-0 me-3" type="checkbox" name="pode_gerir_backups" id="id_backups" {% if perfil.pode_gerir_backups %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="id_backups">Gerir Backups</label>
+                            <p class="text-muted small mb-0 mt-1">Permite realizar e descarregar cópias de segurança.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-top">
+                    <button type="submit" class="btn btn-primary px-5 rounded-pill fw-bold">Salvar Alterações</button>
+                    <a href="{% url 'listar_utilizadores' %}" class="btn btn-light px-5 rounded-pill border ms-2">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

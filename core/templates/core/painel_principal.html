@@ -1,0 +1,297 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Painel Principal - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 15px;">
+    <!-- Cabeçalho de Boas-vindas -->
+    <div style="background: linear-gradient(135deg, #1e3a8a 0%, #059669 100%); color: white; padding: 25px 0; border-radius: 12px;" class="mb-4 shadow">
+        <div class="container text-center">
+            <h1 style="margin: 0; font-size: 2.5rem; font-weight: 700;">SIDTIP-CIMETOX</h1>
+            <p style="margin: 10px 0 0 0; opacity: 0.9; font-size: 1.1rem;">Sistema Integrado de Diagnóstico e Tratamento de Intoxicações por Praguicidas</p>
+        </div>
+    </div>
+
+    <div class="row g-4 px-2">
+        <!-- Coluna de Filtros e Ações -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; background: #ffffff;">
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <!-- Formulário de Filtros -->
+                        <div class="col-lg-12">
+                            <form method="GET" action="{% url 'painel_principal' %}" class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-secondary">Nome do Protocolo</label>
+                                    <input type="text" name="q" class="form-control border-light-subtle shadow-none" style="border-radius: 8px; background: #f8fafc; padding: 10px;" placeholder="Buscar..." value="{{ q }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-secondary">Tipo de Praguicida</label>
+                                    <select name="tipo" class="form-select border-light-subtle shadow-none" style="border-radius: 8px; background: #f8fafc; padding: 10px;">
+                                        <option value="">Todos os Tipos</option>
+                                        {% for val, label in tipos_praguicida %}
+                                            <option value="{{ val }}" {% if tipo_selecionado == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-secondary">Grupo Toxicológico</label>
+                                    <select name="grupo" class="form-select border-light-subtle shadow-none" style="border-radius: 8px; background: #f8fafc; padding: 10px;">
+                                        <option value="">Todos os Grupos</option>
+                                        {% for g in todos_grupos %}
+                                            <option value="{{ g.id }}" {% if grupo_selecionado == g.id|stringformat:"s" %}selected{% endif %}>{{ g.nome_grupo }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-secondary">Norma</label>
+                                    <input type="text" name="norma" class="form-control border-light-subtle shadow-none" style="border-radius: 8px; background: #f8fafc; padding: 10px;" placeholder="Ex: OMS" value="{{ norma_selecionada }}">
+                                </div>
+                                
+                                <div class="col-12 d-flex flex-column flex-lg-row justify-content-between align-items-center mt-4 border-top pt-3">
+                                    <!-- Botões de Ação Rápidas Integrados no Rodapé do Card -->
+                                    <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start mb-3 mb-lg-0">
+                                        <a href="/praguicida/" class="text-decoration-none">
+                                            <div class="card border-0 shadow-sm card-menu bg-white p-2 border-start border-4 border-success" style="border-radius: 12px; min-width: 180px;">
+                                                <div class="d-flex align-items-center px-1">
+                                                    <div class="me-2">
+                                                        <div class="bg-success bg-opacity-10 p-2 rounded-circle">
+                                                            <i class="bi bi-eraser-fill text-success fs-5"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">PRAGUICIDAS</h6>
+                                                        <small class="text-muted" style="font-size: 0.7rem;">Gestão de Substâncias</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <a href="{% url 'grupo_toxicologico_lista' %}" class="text-decoration-none">
+                                            <div class="card border-0 shadow-sm card-menu bg-white p-2 border-start border-4 border-warning" style="border-radius: 12px; min-width: 180px;">
+                                                <div class="d-flex align-items-center px-1">
+                                                    <div class="me-2">
+                                                        <div class="bg-warning bg-opacity-10 p-2 rounded-circle">
+                                                            <i class="bi bi-layer-group text-warning fs-5"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">PROTOCOLOS</h6>
+                                                        <small class="text-muted" style="font-size: 0.7rem;">Grupos Toxicológicos</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <a href="{% url 'gestao_documentos' %}" class="text-decoration-none">
+                                            <div class="card border-0 shadow-sm card-menu bg-white p-2 border-start border-4 border-info" style="border-radius: 12px; min-width: 180px;">
+                                                <div class="d-flex align-items-center px-1">
+                                                    <div class="me-2">
+                                                        <div class="bg-info bg-opacity-10 p-2 rounded-circle">
+                                                            <i class="bi bi-file-earmark-pdf text-info fs-5"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">DOCUMENTOS</h6>
+                                                        <small class="text-muted" style="font-size: 0.7rem;">Gestão de Ficheiros</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        <a href="{% url 'listar_utilizadores' %}" class="text-decoration-none">
+                                            <div class="card border-0 shadow-sm card-menu bg-white p-2 border-start border-4 border-danger" style="border-radius: 12px; min-width: 180px;">
+                                                <div class="d-flex align-items-center px-1">
+                                                    <div class="me-2">
+                                                        <div class="bg-danger bg-opacity-10 p-2 rounded-circle">
+                                                            <i class="bi bi-shield-lock text-danger fs-5"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">PERMISSÕES</h6>
+                                                        <small class="text-muted" style="font-size: 0.7rem;">Controle de Acesso</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+
+                                        {% if user.perfil.pode_gerir_backups %}
+                                        <a href="{% url 'backup_download' %}" class="text-decoration-none">
+                                            <div class="card border-0 shadow-sm card-menu bg-white p-2 border-start border-4 border-dark" style="border-radius: 12px; min-width: 180px;">
+                                                <div class="d-flex align-items-center px-1">
+                                                    <div class="me-2">
+                                                        <div class="bg-dark bg-opacity-10 p-2 rounded-circle">
+                                                            <i class="bi bi-cloud-download text-dark fs-5"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">BACKUP</h6>
+                                                        <small class="text-muted" style="font-size: 0.7rem;">Descarregar Dados</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                        {% endif %}
+
+                                        <a href="{% url 'criar_utilizador' %}" class="text-decoration-none">
+                                            <div class="card border-0 shadow-sm card-menu bg-white p-2 border-start border-4 border-primary" style="border-radius: 12px; min-width: 180px;">
+                                                <div class="d-flex align-items-center px-1">
+                                                    <div class="me-2">
+                                                        <div class="bg-primary bg-opacity-10 p-2 rounded-circle">
+                                                            <i class="bi bi-person-plus-fill text-primary fs-5"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.85rem;">UTILIZADOR</h6>
+                                                        <small class="text-muted" style="font-size: 0.7rem;">Gestão de Acessos</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+
+                                    <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-lg-auto">
+                                        <button type="button" onclick="window.location.href='{% url 'painel_principal' %}'" class="btn btn-light shadow-sm d-flex align-items-center justify-content-center px-4" style="border-radius: 8px; height: 42px; border: 1px solid #e2e8f0; color: #64748b; font-weight: 600;">
+                                            <i class="bi bi-arrow-counterclockwise me-2"></i> Limpar Filtros
+                                        </button>
+                                        <button type="submit" class="btn btn-primary shadow-sm d-flex align-items-center justify-content-center px-4" style="border-radius: 8px; height: 42px; background: #1e40af; border: none; font-weight: 600;">
+                                            <i class="bi bi-search me-2"></i> Pesquisar Protocolos
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coluna Principal (Protocolos) -->
+        <div class="col-lg-12">
+            <div class="d-flex align-items-center justify-content-between mb-4 px-2">
+                <h4 class="text-dark fw-bold mb-0" style="letter-spacing: -0.5px;">Protocolos Científicos</h4>
+                <div class="text-muted small">
+                    Mostrando <strong>{{ grupos_list.count }}</strong> resultados
+                </div>
+            </div>
+
+            {% if grupos_list %}
+            <div class="row g-4">
+                {% for item in grupos_list %}
+                <div class="col-md-4">
+                    <div class="card h-100 border-0 shadow-sm protocol-card" style="border-radius: 20px; background: #ffffff; overflow: hidden; transition: transform 0.2s ease;">
+                        <div style="height: 6px; background: linear-gradient(90deg, #1e40af, #3b82f6);"></div>
+                        <div class="card-body p-4">
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary px-3 py-2 fw-bold" style="font-size: 0.65rem; letter-spacing: 0.5px;">PROTOCOLO CIENTÍFICO</span>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-0" style="line-height: 1.4; min-height: 3rem;">
+                                    Intoxicação por {{ item.nome_grupo }}
+                                </h5>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-light p-2 rounded-3 me-3">
+                                        <i class="bi bi-box-seam text-secondary"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-muted small mb-0">Produtos vinculados</p>
+                                        <h6 class="fw-bold mb-0">{{ item.substancias.count }} produto(s)</h6>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-1" style="max-height: 100px; overflow-y: auto;">
+                                    {% for s in item.substancias.all %}
+                                        <span class="badge border text-dark fw-medium" style="background: #f1f5f9; font-size: 0.75rem; border-radius: 6px;">{{ s.nome_comercial }}</span>
+                                    {% empty %}
+                                        <span class="text-muted small italic">Nenhum produto vinculado</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mt-auto pt-3 border-top border-light">
+                                <div class="col-6">
+                                    <a href="{% url 'grupo_toxicologico_detail' item.pk %}" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2" style="border-radius: 10px; background: #1e40af; border: none; font-size: 0.85rem;">
+                                        <i class="bi bi-eye"></i> Ver Detalhes
+                                    </a>
+                                </div>
+                                <div class="col-6">
+                                    <a href="{% url 'grupo_toxicologico_pdf' item.pk %}" class="btn btn-outline-secondary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2" style="border-radius: 10px; font-size: 0.85rem; color: #475569;">
+                                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5 bg-white shadow-sm" style="border-radius: 20px;">
+                <i class="bi bi-search text-muted display-1 mb-4 opacity-25"></i>
+                <h5 class="text-secondary fw-bold">Nenhum protocolo encontrado</h5>
+                <p class="text-muted">Tente ajustar seus filtros para encontrar o que procura.</p>
+                <a href="?" class="btn btn-outline-primary rounded-pill px-4 mt-2">Limpar Filtros</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div style="height: 100px;"></div>
+</div>
+
+<style>
+    .protocol-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px -10px rgba(0,0,0,0.1) !important;
+    }
+    .card-menu {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 12px;
+    }
+    .card-menu:hover {
+        transform: translateY(-4px);
+        background-color: #f8fafc !important;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1) !important;
+    }
+    .form-control::placeholder {
+        color: #94a3b8;
+    }
+    /* Custom Scrollbar for products list */
+    div::-webkit-scrollbar {
+        width: 4px;
+    }
+    div::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    div::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+    }
+    div::-webkit-scrollbar-thumb:hover {
+        background: #cbd5e1;
+    }
+</style>
+
+
+<style>
+    .card-menu {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+        background-color: #fff;
+    }
+    .card-menu:hover {
+        transform: translateY(-3px);
+        background-color: #f1f5f9;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05) !important;
+    }
+    .form-control:focus, .form-check-input:focus {
+        border-color: #1e3a8a;
+        box-shadow: 0 0 0 0.25rem rgba(30, 58, 138, 0.1);
+    }
+</style>
+
+<script>
+</script>
+{% endblock %}

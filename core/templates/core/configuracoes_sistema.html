@@ -1,0 +1,414 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Definições do Sistema - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<style>
+    .config-card {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        transition: transform 0.2s;
+        background: #fff;
+    }
+    .config-header {
+        background: #f8fafc;
+        border-bottom: 1px solid #edf2f7;
+        padding: 1rem 1.5rem;
+        border-radius: 12px 12px 0 0;
+    }
+    .form-label-custom {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 0.4rem;
+    }
+    .form-control-custom {
+        border-radius: 8px;
+        padding: 0.6rem 0.8rem;
+        border: 1px solid #e2e8f0;
+        font-size: 0.9rem;
+    }
+    .form-control-custom:focus {
+        border-color: #1e3a8a;
+        box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+    }
+    .btn-save-custom {
+        background: #1e3a8a;
+        border: none;
+        padding: 0.6rem 1.5rem;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+    .btn-save-custom:hover {
+        background: #172e6d;
+        transform: translateY(-1px);
+    }
+    .table-custom th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #718096;
+        padding: 1rem;
+        border-bottom: 2px solid #edf2f7;
+    }
+    .table-custom td {
+        padding: 1rem;
+        color: #2d3748;
+    }
+</style>
+
+<div class="container py-5">
+    <!-- Título da Página -->
+    <div class="d-flex align-items-center justify-content-between mb-5">
+        <div class="d-flex align-items-center">
+            <div class="bg-primary bg-opacity-10 p-3 rounded-3 me-3">
+                <i class="bi bi-gear-fill fs-3 text-primary"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold mb-1">Painel de Configurações</h2>
+                <p class="text-muted mb-0">Personalize a identidade e o conteúdo do sistema</p>
+            </div>
+        </div>
+        <a href="{% url 'painel_principal' %}" class="btn btn-outline-secondary rounded-pill px-4">
+            <i class="bi bi-arrow-left me-2"></i> Voltar ao Painel
+        </a>
+    </div>
+
+    <!-- Navegação por Abas -->
+    <ul class="nav nav-pills mb-4 gap-2" id="configTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill px-4" id="slideshow-tab" data-bs-toggle="pill" data-bs-target="#slideshow" type="button" role="tab">
+                <i class="bi bi-images me-2"></i> Slideshow
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" id="identidade-tab" data-bs-toggle="pill" data-bs-target="#identidade" type="button" role="tab">
+                <i class="bi bi-palette me-2"></i> Identidade
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-4" id="backup-tab" data-bs-toggle="pill" data-bs-target="#backup" type="button" role="tab">
+                <i class="bi bi-database-fill-gear me-2"></i> Backup
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="configTabsContent">
+        <!-- Aba Slideshow -->
+        <div class="tab-pane fade show active" id="slideshow" role="tabpanel">
+            <div class="config-card">
+                <div class="config-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-images me-2"></i> Gestão do Slideshow</h5>
+                    <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalAddSlide">
+                        <i class="bi bi-plus-lg me-1"></i> Novo Slide
+                    </button>
+                </div>
+                <div class="card-body p-0">
+                    {% if slides %}
+                    <div class="table-responsive">
+                        <table class="table table-custom mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Miniatura</th>
+                                    <th>Informação</th>
+                                    <th class="text-center">Ordem</th>
+                                    <th class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for slide in slides %}
+                                <tr>
+                                    <td style="width: 120px;">
+                                        <img src="{{ slide.imagem.url }}" class="rounded shadow-sm w-100" style="height: 60px; object-fit: cover;">
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ slide.titulo }}</div>
+                                        <div class="small text-muted text-truncate" style="max-width: 200px;">{{ slide.descricao }}</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark border px-3">{{ slide.ordem }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <button class="btn btn-light btn-sm rounded-circle me-1 border" data-bs-toggle="modal" data-bs-target="#modalEditSlide{{ slide.id }}">
+                                            <i class="bi bi-pencil-square text-primary"></i>
+                                        </button>
+                                        <form method="post" class="d-inline" id="delete-form-{{ slide.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_slide">
+                                            <input type="hidden" name="slide_id" value="{{ slide.id }}">
+                                            <button type="button" class="btn btn-light btn-sm rounded-circle border" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal{{ slide.id }}">
+                                                <i class="bi bi-trash text-danger"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+
+                                <!-- Modal de Confirmação de Deleção -->
+                                <div class="modal fade" id="confirmDeleteModal{{ slide.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                                            <div class="modal-header border-0 px-4 pt-4">
+                                                <h5 class="modal-title fw-bold">Confirmar Eliminação</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body p-4 text-center">
+                                                <div class="mb-3">
+                                                    <i class="bi bi-exclamation-triangle text-danger" style="font-size: 3rem;"></i>
+                                                </div>
+                                                <p class="mb-0">Tem certeza que deseja eliminar este slide? Esta ação não pode ser desfeita.</p>
+                                            </div>
+                                            <div class="modal-footer border-0 px-4 pb-4">
+                                                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="button" class="btn btn-danger rounded-pill px-4" onclick="document.getElementById('delete-form-{{ slide.id }}').submit();">Eliminar</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-image text-muted opacity-25" style="font-size: 4rem;"></i>
+                        <p class="text-muted mt-3">Nenhum slide configurado.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Identidade -->
+        <div class="tab-pane fade" id="identidade" role="tabpanel">
+            <div class="config-card">
+                <div class="config-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-palette me-2"></i> Identidade Visual</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_escola">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label-custom">Nome da Instituição</label>
+                                <input type="text" name="nome_escola" class="form-control form-control-custom" value="{{ config.nome_escola }}" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label-custom">Email de Contacto</label>
+                                <input type="email" name="email" class="form-control form-control-custom" value="{{ config.email }}">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label-custom">Telefone</label>
+                                <input type="text" name="telefone" class="form-control form-control-custom" value="{{ config.telefone }}">
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <label class="form-label-custom d-block">Logotipo</label>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div id="logo-preview-container">
+                                        {% if config.logo %}
+                                            <a href="{{ config.logo.url }}" target="_blank" id="logo-preview-link">
+                                                <img src="{{ config.logo.url }}" class="img-thumbnail" id="logo-preview" style="height: 40px; min-width: 40px; object-fit: contain;">
+                                            </a>
+                                        {% else %}
+                                            <div id="logo-placeholder" class="bg-light rounded d-flex align-items-center justify-content-center border" style="height: 40px; width: 40px;">
+                                                <i class="bi bi-image text-muted"></i>
+                                            </div>
+                                            <img id="logo-preview" class="img-thumbnail" style="height: 40px; min-width: 40px; object-fit: contain; display: none;">
+                                        {% endif %}
+                                    </div>
+                                    <input type="file" name="logo" class="form-control form-control-sm" accept="image/*" onchange="previewImage(this, 'logo-preview', 'logo-preview-link', 'logo-placeholder')">
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <label class="form-label-custom d-block">Favicon</label>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div id="favicon-preview-container">
+                                        {% if config.favicon %}
+                                            <a href="{{ config.favicon.url }}" target="_blank" id="favicon-preview-link">
+                                                <img src="{{ config.favicon.url }}" class="img-thumbnail" id="favicon-preview" style="height: 32px; width: 32px; object-fit: contain;">
+                                            </a>
+                                        {% else %}
+                                            <div id="favicon-placeholder" class="bg-light rounded d-flex align-items-center justify-content-center border" style="height: 32px; width: 32px;">
+                                                <i class="bi bi-app text-muted"></i>
+                                            </div>
+                                            <img id="favicon-preview" class="img-thumbnail" style="height: 32px; width: 32px; object-fit: contain; display: none;">
+                                        {% endif %}
+                                    </div>
+                                    <input type="file" name="favicon" class="form-control form-control-sm" accept="image/*" onchange="previewImage(this, 'favicon-preview', 'favicon-preview-link', 'favicon-placeholder')">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-save-custom rounded-pill px-5">
+                            <i class="bi bi-save me-2"></i> Guardar Identidade
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Backup -->
+        <div class="tab-pane fade" id="backup" role="tabpanel">
+            <div class="config-card">
+                <div class="config-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-database-fill-gear me-2"></i> Gestão de Backup</h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="update_backup">
+                                
+                                <div class="mb-4">
+                                    <label class="form-label-custom">Frequência de Backup Automático</label>
+                                    <select name="frequencia" class="form-select form-control-custom">
+                                        <option value="diario" {% if backup_config.frequencia == 'diario' %}selected{% endif %}>Diário</option>
+                                        <option value="semanal" {% if backup_config.frequencia == 'semanal' %}selected{% endif %}>Semanal</option>
+                                        <option value="mensal" {% if backup_config.frequencia == 'mensal' %}selected{% endif %}>Mensal</option>
+                                    </select>
+                                    <small class="text-muted d-block mt-1">Define o intervalo para o descarregamento automático.</small>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-save-custom rounded-pill px-4">
+                                    <i class="bi bi-clock-history me-2"></i> Atualizar Frequência
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="col-md-6 border-start ps-md-4">
+                            <label class="form-label-custom d-block mb-3">Estado e Ações</label>
+                            <div class="p-3 bg-light rounded border mb-4">
+                                <div class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> <strong>Último:</strong> {{ backup_config.ultimo_backup|default:"Nunca" }}</div>
+                                <div><i class="bi bi-calendar-event me-2"></i> <strong>Próximo:</strong> {{ backup_config.proximo_backup|default:"Pendente" }}</div>
+                            </div>
+
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="trigger_backup">
+                                <button type="submit" class="btn btn-outline-primary w-100 rounded-pill">
+                                    <i class="bi bi-cloud-download me-2"></i> Realizar Backup Agora
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modais (Add/Edit) mantidos com melhorias visuais -->
+{% for slide in slides %}
+<div class="modal fade" id="modalEditSlide{{ slide.id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+            <div class="modal-header border-0 px-4 pt-4">
+                <h5 class="modal-title fw-bold">Editar Slide</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_slide">
+                <input type="hidden" name="slide_id" value="{{ slide.id }}">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Título</label>
+                        <input type="text" name="titulo" class="form-control form-control-custom" value="{{ slide.titulo }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Descrição</label>
+                        <textarea name="descricao" class="form-control form-control-custom" rows="3" required>{{ slide.descricao }}</textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-8">
+                            <label class="form-label-custom">Alterar Imagem</label>
+                            <input type="file" name="imagem" class="form-control form-control-custom" accept="image/*">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label-custom">Ordem</label>
+                            <input type="number" name="ordem" class="form-control form-control-custom" value="{{ slide.ordem }}">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-toggle="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-save-custom rounded-pill">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="modalAddSlide" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+            <div class="modal-header border-0 px-4 pt-4">
+                <h5 class="modal-title fw-bold">Adicionar Novo Slide</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_slide">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Título</label>
+                        <input type="text" name="titulo" class="form-control form-control-custom" required placeholder="Ex: Nova Aula Inaugural">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Descrição</label>
+                        <textarea name="descricao" class="form-control form-control-custom" rows="3" required placeholder="Texto que aparece sobre o slide..."></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-8">
+                            <label class="form-label-custom">Imagem</label>
+                            <input type="file" name="imagem" class="form-control form-control-custom" required accept="image/*">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label-custom">Ordem</label>
+                            <input type="number" name="ordem" class="form-control form-control-custom" value="0">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-toggle="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-save-custom rounded-pill">Criar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(input, previewId, linkId, placeholderId) {
+        const preview = document.getElementById(previewId);
+        const link = document.getElementById(linkId);
+        const placeholder = document.getElementById(placeholderId);
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (preview) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                if (link) {
+                    link.href = e.target.result;
+                    link.style.display = 'block';
+                }
+                if (placeholder) {
+                    placeholder.style.display = 'none';
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

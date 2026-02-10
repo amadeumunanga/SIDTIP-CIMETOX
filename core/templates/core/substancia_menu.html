@@ -1,0 +1,156 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Gestão de Praguicidas - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="margin-top: 10px;">
+    <!-- Breadcrumb -->
+    <div class="px-4 mb-2">
+        <small class="text-muted"><i class="bi bi-pencil-square me-1"></i> Praguicida > Menu de Gestão</small>
+    </div>
+
+    <!-- Banner de Boas-vindas -->
+    <div style="background: linear-gradient(135deg, #1e3a8a 0%, #059669 100%); color: white; padding: 15px 0; border-radius: 8px;" class="mx-4 mb-4 shadow-sm">
+        <div class="container text-center">
+            <h2 style="margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: 1px;">GESTÃO DE PRAGUICIDAS</h2>
+            <p style="margin: 5px 0 0 0; opacity: 0.8; font-size: 0.95rem;">Controle, Classificação e Monitoramento de Substâncias Químicas</p>
+        </div>
+    </div>
+
+    <!-- Botão Voltar -->
+    <div class="px-4 mb-4">
+        <a href="{% url 'painel_principal' %}" class="btn btn-outline-secondary btn-sm shadow-sm bg-white">
+            <i class="bi bi-arrow-left me-1"></i> Voltar ao Painel
+        </a>
+    </div>
+
+    <!-- Grid de Cards Estilo Matrícula -->
+    <div class="row g-3 px-4">
+        <!-- Card: Criar Praguicida (Azul) -->
+        <div class="col-md-3">
+            <a href="{% url 'substancia_create' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100" style="background-color: #2196f3; color: white; border-radius: 4px; transition: transform 0.2s;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center">
+                                <i class="bi bi-capsule" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="fw-normal mb-1">Novo Praguicida</h5>
+                                <p class="mb-0 opacity-75 small">Registar nova substância.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-dark bg-opacity-10 border-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-uppercase fw-bold" style="font-size: 0.65rem;">INICIAR</span>
+                        <i class="bi bi-arrow-right-circle fs-5"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Card: Listar Praguicidas (Índigo) -->
+        <div class="col-md-3">
+            <a href="{% url 'substancia_lista' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100" style="background-color: #3f51b5; color: white; border-radius: 4px; transition: transform 0.2s;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center">
+                                <i class="bi bi-grid-3x3-gap" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="fw-normal mb-1">Galeria & Lista</h5>
+                                <p class="mb-0 opacity-75 small">Ver todas as substâncias.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-dark bg-opacity-10 border-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-uppercase fw-bold" style="font-size: 0.65rem;">LISTAR</span>
+                        <i class="bi bi-arrow-right-circle fs-5"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Card: Categorias Toxicológicas (Laranja) -->
+        <div class="col-md-3">
+            <a href="{% url 'categoria_lista' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100" style="background-color: #ff9800; color: white; border-radius: 4px; transition: transform 0.2s;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center">
+                                <i class="bi bi-tags" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="fw-normal mb-1">Categorias Toxicológicas</h5>
+                                <p class="mb-0 opacity-75 small">Gerir classificações de risco.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-dark bg-opacity-10 border-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-uppercase fw-bold" style="font-size: 0.65rem;">GERENCIAR</span>
+                        <i class="bi bi-arrow-right-circle fs-5"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Card: Anexar Documentos (Verde) -->
+        <div class="col-md-3">
+            <a href="{% url 'gestao_documentos' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100" style="background-color: #009688; color: white; border-radius: 4px; transition: transform 0.2s;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center">
+                                <i class="bi bi-file-earmark-pdf" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="fw-normal mb-1">Anexar Documentos</h5>
+                                <p class="mb-0 opacity-75 small">Gerir laudos e FISPQ.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-dark bg-opacity-10 border-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-uppercase fw-bold" style="font-size: 0.65rem;">GERENCIAR</span>
+                        <i class="bi bi-arrow-right-circle fs-5"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Card: Grupos Toxicológicos (Roxo) -->
+        <div class="col-md-3">
+            <a href="{% url 'grupo_toxicologico_lista' %}" class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100" style="background-color: #673ab7; color: white; border-radius: 4px; transition: transform 0.2s;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center">
+                            <div class="col-4 text-center">
+                                <i class="bi bi-layer-group" style="font-size: 2.5rem;"></i>
+                            </div>
+                            <div class="col-8">
+                                <h5 class="fw-normal mb-1">Grupos Toxicológicos</h5>
+                                <p class="mb-0 opacity-75 small">Protocolos e Condutas.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-dark bg-opacity-10 border-0 py-2 d-flex justify-content-between align-items-center">
+                        <span class="text-uppercase fw-bold" style="font-size: 0.65rem;">PROTOCOLOS</span>
+                        <i class="bi bi-arrow-right-circle fs-5"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+    <div style="height: 100px;"></div>
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-5px);
+        filter: brightness(1.05);
+    }
+</style>
+
+<script>
+</script>
+{% endblock %}

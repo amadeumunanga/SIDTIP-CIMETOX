@@ -1,0 +1,485 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Gerenciador de Documentos - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<div style="margin-top: 80px; padding: 20px;">
+    <div class="container-fluid">
+        
+        <!-- Título -->
+        <div style="margin-bottom: 30px;">
+            <h2 style="margin: 0; color: #333;">📄 Documentos</h2>
+            <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">Faça upload, visualize e gerencie seus documentos</p>
+        </div>
+
+        <!-- SEÇÃO DE UPLOAD HORIZONTAL -->
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 12px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            <h4 style="margin: 0 0 8px 0; color: white; font-weight: 700; font-size: 14px;">📤 Upload de Documentos</h4>
+            <div id="dropZone" style="border: 2px dashed rgba(255,255,255,0.6); border-radius: 6px; padding: 12px; text-align: center; cursor: pointer; background: rgba(255,255,255,0.1); transition: all 0.3s ease;" onmouseover="this.style.borderColor='white'; this.style.background='rgba(255,255,255,0.15)';" onmouseout="this.style.borderColor='rgba(255,255,255,0.6)'; this.style.background='rgba(255,255,255,0.1)';">
+                <p style="color: white; margin: 0; font-weight: 600; font-size: 12px;">⬇️ Arraste ou clique para upload</p>
+                <input type="file" id="fileInput" style="display: none;" multiple accept=".pdf,.doc,.docx,.txt,.xls,.xlsx">
+                {% csrf_token %}
+            </div>
+
+            <!-- Campos de upload -->
+            <div style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 8px; margin-top: 8px;">
+                <input type="text" id="titulo_input" placeholder="Título" style="padding: 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-weight: 500; font-size: 12px;">
+                <textarea id="descricao_input" placeholder="Descrição (opcional)" style="padding: 6px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; font-weight: 500; resize: none; height: 32px; font-size: 12px;"></textarea>
+                <button onclick="uploadDocumento()" style="background: white; color: #667eea; border: none; padding: 6px 15px; border-radius: 4px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; font-size: 12px;" onmouseover="this.style.transform='scale(1.05)';" onmouseout="this.style.transform='scale(1)';">📨 Enviar</button>
+            </div>
+
+            <!-- Indicador de progresso -->
+            <div id="uploadProgress" style="display: none; margin-top: 8px;">
+                <div style="background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; height: 4px;">
+                    <div id="progressBar" style="width: 0%; height: 100%; background: white; transition: width 0.3s ease;"></div>
+                </div>
+                <p id="uploadStatus" style="color: white; margin: 4px 0 0 0; font-size: 10px; font-weight: 600;">0%</p>
+            </div>
+        </div>
+
+        <!-- LISTAGEM DE DOCUMENTOS -->
+        <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e0e0e0; margin-bottom: 30px;">
+            <h4 style="margin: 0 0 15px 0; color: #333; font-weight: 700;">📋 Meus Documentos</h4>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa; border-bottom: 2px solid #e0e0e0;">
+                            <th style="padding: 12px; text-align: left; color: #333; font-weight: 700; font-size: 13px;">Documento</th>
+                            <th style="padding: 12px; text-align: left; color: #333; font-weight: 700; font-size: 13px;">Descrição</th>
+                            <th style="padding: 12px; text-align: left; color: #333; font-weight: 700; font-size: 13px;">Data</th>
+                            <th style="padding: 12px; text-align: center; color: #333; font-weight: 700; font-size: 13px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for doc in documentos %}
+                            <tr style="border-bottom: 1px solid #e0e0e0; transition: all 0.2s ease;" onmouseover="this.style.background='#f0f0f0';" onmouseout="this.style.background='white';">
+                                <td style="padding: 12px; color: #333; font-weight: 600;">📄 {{ doc.titulo }}</td>
+                                <td style="padding: 12px; color: #666; font-size: 13px;">{{ doc.descricao|truncatewords:10 }}</td>
+                                <td style="padding: 12px; color: #999; font-size: 12px;">{{ doc.data_criacao|date:"d/m/Y H:i" }}</td>
+                                <td style="padding: 12px; text-align: center;">
+                                    <button onclick="deletarDocumento({{ doc.id }})" style="background: #ff6b6b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 11px; transition: background 0.2s ease;" onmouseover="this.style.background='#cc5555';" onmouseout="this.style.background='#ff6b6b';">🗑️ Deletar</button>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4" style="padding: 30px; text-align: center; color: #999;">Nenhum documento disponível</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row" style="gap: 20px;">
+            
+            <!-- PAINEL DIREITO: Visualização -->
+            <div class="col-md-12">
+                
+                <!-- Visualizador de Documento -->
+                <div id="visualizador-documento">
+                    <div style="background: white; padding: 60px 25px; border-radius: 8px; border: 1px solid #e0e0e0; text-align: center; color: #999;">
+                        <p style="font-size: 50px; margin: 0;">📄</p>
+                        <p style="margin: 15px 0 0 0; font-size: 14px; font-weight: 500;">Clique em um documento para visualizar</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL DE MENSAGEM (Sucesso/Erro/Aviso) -->
+<div id="messageModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); max-width: 400px; width: 90%; padding: 0;">
+        <!-- Header da Modal -->
+        <div id="messageHeader" style="padding: 20px; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: space-between;">
+            <h5 id="messageTitle" style="margin: 0; color: #333; font-weight: 700; font-size: 16px;"></h5>
+            <button onclick="fecharMessageModal()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #999;">×</button>
+        </div>
+        
+        <!-- Body da Modal -->
+        <div style="padding: 20px; color: #666; font-size: 14px;">
+            <p id="messageContent" style="margin: 0;"></p>
+        </div>
+        
+        <!-- Footer da Modal -->
+        <div style="padding: 20px; border-top: 1px solid #e0e0e0; display: flex; gap: 10px; justify-content: flex-end;">
+            <button onclick="fecharMessageModal()" id="messageBtn" style="border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; transition: background 0.2s ease;">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO DE DELEÇÃO -->
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: white; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.3); max-width: 400px; width: 90%; padding: 0;">
+        <!-- Header da Modal -->
+        <div style="padding: 20px; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: space-between;">
+            <h5 style="margin: 0; color: #333; font-weight: 700; font-size: 16px;">⚠️ Confirmação de Deleção</h5>
+            <button onclick="fecharModalDelete()" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #999;">×</button>
+        </div>
+        
+        <!-- Body da Modal -->
+        <div style="padding: 20px; color: #666; font-size: 14px;">
+            <p style="margin: 0;">Tem certeza que deseja deletar este documento? Esta ação <strong style="color: #ff6b6b;">não pode ser desfeita</strong>.</p>
+        </div>
+        
+        <!-- Footer da Modal -->
+        <div style="padding: 20px; border-top: 1px solid #e0e0e0; display: flex; gap: 10px; justify-content: flex-end;">
+            <button onclick="fecharModalDelete()" style="background: #e0e0e0; color: #333; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; transition: background 0.2s ease;" onmouseover="this.style.background='#d0d0d0';" onmouseout="this.style.background='#e0e0e0';">Cancelar</button>
+            <button id="confirmDeleteBtn" onclick="confirmarDelete()" style="background: #ff6b6b; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600; transition: background 0.2s ease;" onmouseover="this.style.background='#ff5555';" onmouseout="this.style.background='#ff6b6b';">🗑️ Deletar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Função para obter o token CSRF
+    function getCsrfToken() {
+        const name = 'csrftoken';
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        if (!cookieValue) {
+            const input = document.querySelector('[name=csrfmiddlewaretoken]');
+            cookieValue = input ? input.value : '';
+        }
+        return cookieValue;
+    }
+
+    // Função para mostrar mensagem modal
+    function mostrarMensagem(titulo, conteudo, tipo = 'info', callback = null) {
+        const modal = document.getElementById('messageModal');
+        const titleEl = document.getElementById('messageTitle');
+        const contentEl = document.getElementById('messageContent');
+        const btnEl = document.getElementById('messageBtn');
+        const headerEl = document.getElementById('messageHeader');
+
+        // Limpar estilos anteriores
+        btnEl.style.background = '';
+        btnEl.style.color = '';
+        headerEl.style.borderBottomColor = '';
+
+        // Configurar conforme o tipo
+        if (tipo === 'success') {
+            titleEl.textContent = '✅ ' + titulo;
+            btnEl.style.background = '#28a745';
+            btnEl.style.color = 'white';
+            headerEl.style.borderBottomColor = '#e0e0e0';
+        } else if (tipo === 'error') {
+            titleEl.textContent = '❌ ' + titulo;
+            btnEl.style.background = '#ff6b6b';
+            btnEl.style.color = 'white';
+            headerEl.style.borderBottomColor = '#e0e0e0';
+        } else if (tipo === 'warning') {
+            titleEl.textContent = '⚠️ ' + titulo;
+            btnEl.style.background = '#ffc107';
+            btnEl.style.color = '#333';
+            headerEl.style.borderBottomColor = '#e0e0e0';
+        } else {
+            titleEl.textContent = 'ℹ️ ' + titulo;
+            btnEl.style.background = '#007bff';
+            btnEl.style.color = 'white';
+            headerEl.style.borderBottomColor = '#e0e0e0';
+        }
+
+        contentEl.textContent = conteudo;
+        modal.style.display = 'flex';
+
+        // Armazenar callback global se fornecido
+        window.messageCallback = callback;
+    }
+
+    // Função para fechar modal de mensagem
+    function fecharMessageModal() {
+        const modal = document.getElementById('messageModal');
+        modal.style.display = 'none';
+        
+        // Executar callback se existir
+        if (window.messageCallback && typeof window.messageCallback === 'function') {
+            window.messageCallback();
+            window.messageCallback = null;
+        }
+    }
+
+    // Fechar modal ao clicar fora dela
+    document.getElementById('messageModal').addEventListener('click', (e) => {
+        if (e.target.id === 'messageModal') {
+            fecharMessageModal();
+        }
+    });
+
+    // Variável global para armazenar arquivo selecionado
+    let selectedFile = null;
+
+    // Drag and drop
+    const dropZone = document.getElementById('dropZone');
+    
+    dropZone.addEventListener('click', () => {
+        document.getElementById('fileInput').click();
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            selectedFile = e.target.files[0];
+            const titulo_input = document.getElementById('titulo_input');
+            if (!titulo_input.value) {
+                titulo_input.value = selectedFile.name.split('.')[0];
+            }
+        }
+    });
+
+    // Drag and drop events
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'white';
+        dropZone.style.background = 'rgba(255,255,255,0.2)';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.borderColor = 'rgba(255,255,255,0.6)';
+        dropZone.style.background = 'rgba(255,255,255,0.1)';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = 'rgba(255,255,255,0.6)';
+        dropZone.style.background = 'rgba(255,255,255,0.1)';
+        
+        if (e.dataTransfer.files.length > 0) {
+            selectedFile = e.dataTransfer.files[0];
+            const titulo_input = document.getElementById('titulo_input');
+            if (!titulo_input.value) {
+                titulo_input.value = selectedFile.name.split('.')[0];
+            }
+        }
+    });
+
+    // Upload automático de documentos
+    function uploadDocumento() {
+        const titulo = document.getElementById('titulo_input').value.trim();
+        const descricao = document.getElementById('descricao_input').value.trim();
+        const arquivo = selectedFile;
+
+        if (!titulo) {
+            mostrarMensagem('Campo obrigatório', 'Por favor, preencha o título do documento', 'warning');
+            return;
+        }
+
+        if (!arquivo) {
+            mostrarMensagem('Arquivo não selecionado', 'Por favor, selecione um arquivo', 'warning');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('titulo', titulo);
+        formData.append('descricao', descricao);
+        formData.append('arquivo', arquivo);
+        formData.append('action', 'upload');
+        formData.append('csrfmiddlewaretoken', getCsrfToken());
+
+        // Mostrar progress bar
+        document.getElementById('uploadProgress').style.display = 'block';
+
+        fetch('{% url "gestao_documentos" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => {
+            const contentType = response.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                return response.json().then(data => ({ json: data, ok: response.ok, status: response.status }));
+            } else {
+                return response.text().then(text => ({ text: text, ok: response.ok, status: response.status }));
+            }
+        })
+        .then(result => {
+            document.getElementById('uploadProgress').style.display = 'none';
+            
+            if (result.json) {
+                if (result.json.status === 'success') {
+                    // Limpar campos
+                    document.getElementById('titulo_input').value = '';
+                    document.getElementById('descricao_input').value = '';
+                    selectedFile = null;
+                    
+                    // Mostrar mensagem de sucesso e visualizar documento
+                    mostrarMensagem('Sucesso', 'Documento enviado com sucesso!', 'success', () => {
+                        setTimeout(() => {
+                            selecionarDocumento(result.json.doc_id);
+                        }, 300);
+                    });
+                } else {
+                    mostrarMensagem('Erro no upload', result.json.message, 'error');
+                }
+            } else {
+                if (result.ok) {
+                    mostrarMensagem('Sucesso', 'Documento enviado com sucesso!', 'success', () => {
+                        setTimeout(() => location.reload(), 500);
+                    });
+                } else {
+                    mostrarMensagem('Erro', 'Erro no upload: ' + result.status, 'error');
+                }
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            document.getElementById('uploadProgress').style.display = 'none';
+            mostrarMensagem('Erro de conexão', 'Erro ao fazer upload: ' + error.message, 'error');
+        });
+    }
+
+    // Selecionar documento e carregar dinamicamente
+    function selecionarDocumento(docId) {
+        console.log('Carregando documento ID:', docId);
+        
+        // Construir a URL
+        const url = '/documentos/' + docId + '/json/';
+        console.log('URL:', url);
+        
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Dados recebidos:', data);
+                
+                const viz = document.getElementById('visualizador-documento');
+                if (!viz) {
+                    console.error('Elemento visualizador-documento não encontrado!');
+                    mostrarMensagem('Erro', 'Elemento de visualização não encontrado', 'error');
+                    return;
+                }
+                
+                let html = `
+                    <div style="background: white; padding: 25px; border-radius: 8px; border: 1px solid #e0e0e0; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 5px 0; color: #333; font-weight: 700;">${data.titulo}</h4>
+                            <small style="color: #999;">Criado em: ${data.data_criacao}</small>
+                            ${data.descricao ? '<p style="margin: 8px 0 0 0; color: #666; font-size: 13px;">' + data.descricao + '</p>' : ''}
+                        </div>
+                        <div style="width: 100%; height: 500px; background: #f5f5f5; border-radius: 4px; border: 1px solid #e0e0e0; overflow: auto;">
+                `;
+                
+                if (data.tem_arquivo) {
+                    if (data.eh_pdf) {
+                        html += '<iframe src="' + data.url_arquivo + '" style="width: 100%; height: 100%; border: none;"></iframe>';
+                    } else {
+                        html += `
+                            <div style="display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 15px; height: 100%;">
+                                <div style="font-size: 48px;">📄</div>
+                                <p style="color: #666; font-weight: 600; margin: 0;">${data.nome_arquivo}</p>
+                                <a href="${data.url_arquivo}" style="background: #007bff; color: white; padding: 10px 20px; border-radius: 4px; text-decoration: none; font-weight: 600;">📥 Download</a>
+                            </div>
+                        `;
+                    }
+                } else {
+                    html += '<div style="display: flex; align-items: center; justify-content: center; height: 100%;"><p style="color: #999;">Nenhum arquivo</p></div>';
+                }
+                
+                html += '</div></div>';
+                
+                viz.innerHTML = html;
+                console.log('Documento carregado com sucesso');
+            })
+            .catch(error => {
+                console.error('Erro completo:', error);
+                mostrarMensagem('Erro ao carregar', 'Erro ao carregar documento: ' + error.message, 'error');
+            });
+    }
+
+    // Variável global para armazenar o ID do documento a deletar
+    let documentoIdParaDeletar = null;
+
+    // Deletar documento - abre a modal
+    function deletarDocumento(docId) {
+        documentoIdParaDeletar = docId;
+        const modal = document.getElementById('deleteModal');
+        modal.style.display = 'flex';
+    }
+
+    // Fechar modal de deleção
+    function fecharModalDelete() {
+        const modal = document.getElementById('deleteModal');
+        modal.style.display = 'none';
+        documentoIdParaDeletar = null;
+    }
+
+    // Confirmar deleção
+    function confirmarDelete() {
+        if (!documentoIdParaDeletar) return;
+
+        const btn = document.getElementById('confirmDeleteBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Deletando...';
+
+        const formData = new FormData();
+        formData.append('action', 'delete');
+        formData.append('doc_id', documentoIdParaDeletar);
+        formData.append('csrfmiddlewaretoken', getCsrfToken());
+
+        fetch('{% url "gestao_documentos" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                fecharModalDelete();
+                mostrarMensagem('Sucesso', 'Documento eliminado com sucesso!', 'success', () => {
+                    setTimeout(() => location.reload(), 500);
+                });
+            } else {
+                btn.disabled = false;
+                btn.textContent = '🗑️ Deletar';
+                fecharModalDelete();
+                setTimeout(() => {
+                    mostrarMensagem('Erro na deleção', data.message, 'error');
+                }, 300);
+            }
+        })
+        .catch(error => {
+            console.error('Erro:', error);
+            btn.disabled = false;
+            btn.textContent = '🗑️ Deletar';
+            fecharModalDelete();
+            setTimeout(() => {
+                mostrarMensagem('Erro de conexão', 'Erro ao deletar: ' + error.message, 'error');
+            }, 300);
+        });
+    }
+
+    // Fechar modal ao clicar fora dela
+    document.getElementById('deleteModal').addEventListener('click', (e) => {
+        if (e.target.id === 'deleteModal') {
+            fecharModalDelete();
+        }
+    });
+
+    // Permitir enter no campo de título
+    document.getElementById('titulo_input').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            uploadDocumento();
+        }
+    });
+</script>
+
+{% endblock %}

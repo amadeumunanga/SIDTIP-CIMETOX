@@ -1,0 +1,124 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{% if categoria %}Editar{% else %}Nova{% endif %} Categoria - SIDTIP-CIMETOX{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-2">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <h2 class="fw-bold mb-0">{% if categoria %}Editar{% else %}Nova{% endif %} Categoria</h2>
+                <a href="{% url 'categoria_lista' %}" class="btn btn-light rounded-pill px-4 shadow-sm border">
+                    <i class="bi bi-arrow-left me-2"></i> Voltar
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Código da Categoria</label>
+                        <select name="codigo" class="form-select" required>
+                            {% for cod_val, cod_label in codigos %}
+                                <option value="{{ cod_val }}" {% if categoria.codigo == cod_val %}selected{% endif %}>{{ cod_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Nome da Categoria</label>
+                        <input type="text" name="nome" class="form-control" value="{{ categoria.nome|default:'' }}" required placeholder="Ex: Extremamente Tóxico">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Base Normativa</label>
+                        <div class="input-group">
+                            <select name="base_normativa" id="base_normativa" class="form-select" required>
+                                <option value="OMS 2020" {% if categoria.base_normativa == 'OMS 2020' %}selected{% endif %}>OMS 2020</option>
+                                <option value="OMS 2019" {% if categoria.base_normativa == 'OMS 2019' %}selected{% endif %}>OMS 2019</option>
+                                <option value="GHS" {% if categoria.base_normativa == 'GHS' %}selected{% endif %}>GHS</option>
+                                {% if categoria.base_normativa and categoria.base_normativa not in "OMS 2020 OMS 2019 GHS" %}
+                                <option value="{{ categoria.base_normativa }}" selected>{{ categoria.base_normativa }}</option>
+                                {% endif %}
+                            </select>
+                            <button class="btn btn-outline-secondary" type="button" onclick="adicionarOutraBase()">Outra</button>
+                        </div>
+                    </div>
+
+                    <script>
+                    function adicionarOutraBase() {
+                        const novaBase = prompt("Digite o nome da nova Base Normativa:");
+                        if (novaBase && novaBase.trim() !== "") {
+                            const select = document.getElementById('base_normativa');
+                            const option = document.createElement('option');
+                            option.value = novaBase;
+                            option.text = novaBase;
+                            option.selected = true;
+                            select.add(option);
+                        }
+                    }
+                    </script>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Nível de Perigosidade</label>
+                        <select name="nivel_perigosidade" class="form-select" required>
+                            {% for n_val, n_label in niveis_perigosidade %}
+                                <option value="{{ n_val }}" {% if categoria.nivel_perigosidade == n_val %}selected{% endif %}>{{ n_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Critério Técnico</label>
+                        <textarea name="criterio_tecnico" class="form-control" rows="3" placeholder="Critérios técnicos...">{{ categoria.criterio_tecnico|default:'' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Observações</label>
+                        <textarea name="observacoes" class="form-control" rows="3" placeholder="Observações adicionais...">{{ categoria.observacoes|default:'' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Estado</label>
+                        <select name="estado" class="form-select" required>
+                            <option value="ativo" {% if categoria.estado == 'ativo' or not categoria %}selected{% endif %}>Ativo</option>
+                            <option value="inativo" {% if categoria.estado == 'inativo' %}selected{% endif %}>Inativo</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Cor de Identificação (OMS)</label>
+                        <div class="d-flex gap-2 mb-2">
+                            <div class="oms-color-circle" style="background-color: #FF0000; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid {% if categoria.cor == '#FF0000' %}#000{% else %}transparent{% endif %};" onclick="selectOMSColor('#FF0000', this)" title="Vermelho"></div>
+                            <div class="oms-color-circle" style="background-color: #FFFF00; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid {% if categoria.cor == '#FFFF00' %}#000{% else %}transparent{% endif %};" onclick="selectOMSColor('#FFFF00', this)" title="Amarelo"></div>
+                            <div class="oms-color-circle" style="background-color: #0000FF; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid {% if categoria.cor == '#0000FF' %}#000{% else %}transparent{% endif %};" onclick="selectOMSColor('#0000FF', this)" title="Azul"></div>
+                            <div class="oms-color-circle" style="background-color: #008000; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 2px solid {% if categoria.cor == '#008000' %}#000{% else %}transparent{% endif %};" onclick="selectOMSColor('#008000', this)" title="Verde"></div>
+                        </div>
+                        <input type="hidden" name="cor" id="id_cor" value="{{ categoria.cor|default:'#FF0000' }}">
+                        <small class="text-muted">Selecione uma das cores oficiais da OMS para esta categoria.</small>
+                    </div>
+
+                    <script>
+                    function selectOMSColor(color, element) {
+                        document.getElementById('id_cor').value = color;
+                        document.querySelectorAll('.oms-color-circle').forEach(el => el.style.borderColor = 'transparent');
+                        element.style.borderColor = '#000';
+                    }
+                    </script>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Descrição</label>
+                        <textarea name="descricao" class="form-control" rows="4" placeholder="Descreva os critérios desta categoria...">{{ categoria.descricao|default:'' }}</textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning text-white fw-bold p-2" style="border-radius: 12px;">
+                            {% if categoria %}Atualizar{% else %}Salvar{% endif %} Categoria
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
